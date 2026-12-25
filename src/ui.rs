@@ -5,7 +5,7 @@ use crate::apps;
 use crate::compare::Compare;
 use crate::history::{History, Shared};
 use crate::i18n::{self, LANGS, key, lang, tr, trf};
-use crate::model::{Level, Snapshot, Str};
+use crate::model::{LINUX, Level, Snapshot, Str};
 use crate::strata::{Sel, Strata};
 use crate::tables::Tables;
 use crate::theme::{self, Face, accent, canvas, caution, danger, muted, primary, rule};
@@ -89,6 +89,8 @@ pub struct Mach {
     motion_file: Option<PathBuf>,
     /// Where the chosen palette is remembered. `None` in tests, like `lang_file`.
     theme_file: Option<PathBuf>,
+    /// Nothing was chosen, so light or dark follows the system. Windows and macOS only, winit knows it there.
+    follow: bool,
     /// The newest `seq` and when the interface first saw it.
     fresh: (u64, f64),
 }
@@ -99,7 +101,8 @@ impl Mach {
         let beside = |name| lang_file.as_ref().map(|p: &PathBuf| p.with_file_name(name));
         let (motion_file, theme_file) = (beside("motion"), beside("theme"));
         let read = |p: PathBuf| std::fs::read_to_string(p).ok();
-        theme::set_dark(dark_on(theme_file.clone().and_then(read).as_deref(), system_dark));
+        let look = theme_file.clone().and_then(read);
+        theme::set_dark(dark_on(look.as_deref(), system_dark));
         theme::install(&cc.egui_ctx);
         let stat = stat.then(|| {
             if let Some(rs) = &cc.wgpu_render_state {
@@ -128,10 +131,13 @@ impl Mach {
             stat
         });
         let mut mach = Self { stat, lang_file, motion_file, theme_file, ..Self::from_shared(shared) };
+        mach.follow = !LINUX && !matches!(look.as_deref().map(str::trim), Some("dark" | "light"));
         // `kdeglobals` sits at the root of the config directory, two levels above `mach/motion`.
         let kde = mach.motion_file.as_deref().and_then(|p| Some(p.parent()?.parent()?.join("kdeglobals")));
         let saved = mach.motion_file.clone().and_then(read);
-        mach.strata.motion = motion_on(saved.as_deref(), kde.and_then(read).as_deref());
+        let kind = cc.wgpu_render_state.as_ref().map(|rs| rs.adapter.get_info().device_type);
+        let no_gpu = kind == Some(eframe::wgpu::DeviceType::Cpu);
+        mach.strata.motion = motion_on(saved.as_deref(), no_gpu, kde.and_then(read).as_deref());
         mach
     }
 
@@ -148,6 +154,7 @@ impl Mach {
             lang_file: None,
             motion_file: None,
             theme_file: None,
+            follow: false,
             fresh: (0, 0.0),
         }
     }
@@ -164,6 +171,11 @@ impl Mach {
         if hidden(ui.ctx()) {
             self.strata.hidden();
             return;
+        }
+        let system = ui.ctx().system_theme().map(|t| t == egui::Theme::Dark);
+        if let Some(dark) = system.filter(|d| self.follow && *d != theme::dark()) {
+            theme::set_dark(dark);
+            theme::restyle(ui.ctx());
         }
         // Take the whole window, not the parent `ui`'s margins: layout breakpoints go by window width.
         let full = ui.ctx().content_rect();
@@ -383,6 +395,7 @@ impl Mach {
     }
 
     fn toggle_dark(&mut self, ctx: &egui::Context) {
+        self.follow = false;
         theme::set_dark(!theme::dark());
         theme::restyle(ctx);
         if let Some(path) = &self.theme_file
@@ -675,11 +688,12 @@ pub fn shape(p: &egui::Painter, c: Pos2, level: Level, ink: Color32, k: f32) {
 }
 
 /// A saved choice wins. With no choice, follow KDE: `AnimationDurationFactor=0` means the user wants reduced motion.
-fn motion_on(saved: Option<&str>, kdeglobals: Option<&str>) -> bool {
+/// Without a GPU the CPU draws every frame, which takes it most of a second in a virtual machine.
+fn motion_on(saved: Option<&str>, no_gpu: bool, kdeglobals: Option<&str>) -> bool {
     match saved.map(str::trim) {
         Some("on") => true,
         Some("off") => false,
-        _ => !kdeglobals.is_some_and(reduced_motion),
+        _ => !no_gpu && !kdeglobals.is_some_and(reduced_motion),
     }
 }
 
@@ -710,6 +724,9 @@ fn dark_on(saved: Option<&str>, system: impl FnOnce() -> bool) -> bool {
 /// With no portal, or no answer after one second, assume light.
 // ponytail: only asked at startup. To follow Plasma while running, listen for the `SettingChanged` signal.
 fn system_dark() -> bool {
+    if !LINUX {
+        return false; // `draw` follows the system from the first frame on.
+    }
     let (send, recv) = std::sync::mpsc::channel();
     // Own thread: busctl's `--timeout` does not cover connecting;
     // if the bus accepts and goes silent it waits 90 seconds.
@@ -2758,7 +2775,7 @@ mod tests {
     fn real_pictures() {
         let secs: u64 = std::env::var("MACH_SHOT").ok().and_then(|v| v.parse().ok()).unwrap_or(20);
         let shared = Arc::new(Mutex::new(Shared::default()));
-        crate::collect::spawn("/".into(), shared.clone(), || {});
+        crate::spawn("/".into(), shared.clone(), || {});
         std::thread::sleep(Duration::from_secs(secs));
         // Both palettes and the zoom levels of real screens, since
         // a light picture at 1x says nothing about a dark window.
@@ -3539,18 +3556,20 @@ mod tests {
     #[test]
     fn reduced_motion_follows_kde_and_the_app_choice_wins() {
         let kde = |v: &str| format!("[General]\nx=1\n[KDE]\ncontrast=4\nAnimationDurationFactor={v}\n");
-        assert!(motion_on(None, None));
-        assert!(!motion_on(None, Some(&kde("0"))));
-        assert!(!motion_on(None, Some(&kde("0.0"))));
-        assert!(motion_on(None, Some(&kde("0.5"))));
-        assert!(motion_on(None, Some(&kde("junk"))));
+        assert!(motion_on(None, false, None));
+        assert!(!motion_on(None, false, Some(&kde("0"))));
+        assert!(!motion_on(None, false, Some(&kde("0.0"))));
+        assert!(motion_on(None, false, Some(&kde("0.5"))));
+        assert!(motion_on(None, false, Some(&kde("junk"))));
         assert!(
-            motion_on(None, Some("[KDE][$i]\n[Other]\nAnimationDurationFactor=0\n")),
+            motion_on(None, false, Some("[KDE][$i]\n[Other]\nAnimationDurationFactor=0\n")),
             "another group does not count"
         );
-        assert!(motion_on(Some("on\n"), Some(&kde("0"))));
-        assert!(!motion_on(Some("off\n"), None));
-        assert!(!motion_on(Some("broken"), Some(&kde("0"))), "a broken file counts as no choice");
+        assert!(motion_on(Some("on\n"), false, Some(&kde("0"))));
+        assert!(!motion_on(None, true, None), "no GPU");
+        assert!(motion_on(Some("on"), true, None));
+        assert!(!motion_on(Some("off\n"), false, None));
+        assert!(!motion_on(Some("broken"), false, Some(&kde("0"))), "a broken file counts as no choice");
     }
 
     #[test]

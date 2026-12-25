@@ -205,9 +205,12 @@ fn unquote(s: &str, out: &mut String) {
     }
 }
 
-/// `$XDG_CONFIG_HOME/mach/lang`, or `~/.config/mach/lang` without it.
+/// `$XDG_CONFIG_HOME/mach/lang`, or `~/.config/mach/lang` without it. `%APPDATA%\mach\lang` on Windows.
 pub fn file() -> Option<PathBuf> {
     let dir = |k: &str| std::env::var_os(k).map(PathBuf::from).filter(|p| p.is_absolute());
+    if cfg!(windows) {
+        return Some(dir("APPDATA")?.join("mach/lang"));
+    }
     Some(dir("XDG_CONFIG_HOME").or_else(|| Some(dir("HOME")?.join(".config")))?.join("mach/lang"))
 }
 

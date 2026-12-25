@@ -2,7 +2,7 @@
 name = "mach"
 version = "0.1.0"
 edition = "2024"
-description = "Linux system monitor with a window of its own and a one-hour memory"
+description = "System monitor with a window of its own and a one-hour memory"
 repository = "https://github.com/googlesky/mach"
 rust-version = "1.96"
 license = "MIT"
@@ -12,8 +12,28 @@ publish = false
 eframe = "0.38.1"
 libc = "0.2"
 
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+sysinfo = "0.40.5"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Wdk_System_SystemInformation",
+    "Win32_Foundation",
+    "Win32_System_Console",
+    "Win32_System_Threading",
+    "Win32_System_WindowsProgramming",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
 [dev-dependencies]
 egui_kittest = { version = "0.38.1", features = ["wgpu", "snapshot"] }
+
+# Linux reads /proc itself. The collector for the other systems is still built there, so its tests run everywhere.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+sysinfo = "0.40.5"
 
 [profile.release]
 lto = "thin"

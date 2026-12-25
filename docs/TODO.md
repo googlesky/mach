@@ -16,6 +16,13 @@ Bugs, problems and improvements noticed while working on something else.
 - [ ] "No limit" sets an empty `CPUQuota=` until the next boot, so it also drops a limit written in the unit file.
 - [ ] Removing a limit also frees processes that the app pinned itself (Zalo and 1Password pin a few processes to P cores) until the app restarts. Doing this right means remembering the old mask.
 - [ ] A root process inside an app (for example `sudo` in a terminal) inherits the limit, and a normal user cannot remove it. `mach` reports the permission error.
+- [ ] Windows and macOS: no battery, no power, and the reduced motion setting of the system is not read. Press `M` to turn the animation off.
+- [ ] Windows: a process suspended by another tool, or by a run of mach that crashed, shows as running and offers no Resume. The wait reason of its threads (`NtQuerySystemInformation`) would tell.
+- [ ] Windows and macOS: scripts share one app. All `python` processes are one row, so End reaches every one of them.
+- [ ] Windows: affinity masks reach the 64 CPUs of one processor group, so limits by cores are wrong on larger machines.
+- [ ] Windows: disks are listed by drive letter, so two letters on one disk are two rows.
+- [ ] The Windows and macOS packages are not signed. Both systems warn on the first start.
+- [ ] Pressing `mach --headless` in a Windows terminal returns to the prompt at once, because the program is not a console program. Pipe it (`mach --headless 5 | more`) to wait for it.
 
 ## Not testable on this machine
 
@@ -26,6 +33,7 @@ Bugs, problems and improvements noticed while working on something else.
 - [ ] NVML counts a card as idle when util is 0, so a load that uses only the encoder (NVENC) leaves watts and temperature up to 15 seconds old.
 - [ ] Several NVIDIA cards: if one card is asleep, no card is asked, and card names matched by order can be swapped.
 - [ ] Power per app: not tried on a machine with readable RAPL or a discharging battery. There are only tests with hand-computed values.
+- [ ] Windows and macOS: only tried on the machines of GitHub Actions. Sensors, GPU load, freezing and limiting need a real desktop.
 
 ## Done
 

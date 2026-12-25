@@ -386,13 +386,15 @@ pub fn dur(secs: f64) -> String {
 
 /// Wall time in the system time zone. Tests use a fixed UTC+7, so snapshot pictures do not change with the machine.
 pub fn clock(wall: i64) -> String {
-    type Convert = unsafe extern "C" fn(*const libc::time_t, *mut libc::tm) -> *mut libc::tm;
-    let (t, convert): (_, Convert) =
-        if cfg!(test) { (wall + 7 * 3600, libc::gmtime_r) } else { (wall, libc::localtime_r) };
-    // SAFETY: both functions only read t and write into a tm we allocate; a null pointer is a checked error.
+    let t = if cfg!(test) { wall.saturating_add(7 * 3600) } else { wall };
+    // SAFETY: these functions only read t and write into a tm we allocate; failure is checked.
     unsafe {
         let mut tm: libc::tm = std::mem::zeroed();
-        if convert(&t, &mut tm).is_null() {
+        #[cfg(unix)]
+        let ok = !if cfg!(test) { libc::gmtime_r(&t, &mut tm) } else { libc::localtime_r(&t, &mut tm) }.is_null();
+        #[cfg(windows)]
+        let ok = if cfg!(test) { libc::gmtime_s(&mut tm, &t) } else { libc::localtime_s(&mut tm, &t) } == 0;
+        if !ok {
             return "--:--:--".into();
         }
         format!("{:02}:{:02}:{:02}", tm.tm_hour, tm.tm_min, tm.tm_sec)

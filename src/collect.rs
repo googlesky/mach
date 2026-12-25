@@ -7,9 +7,7 @@
 //! (net.rs), socket owners and `/dev/dri` fds (procs.rs) and GPU (gpu.rs) into processes and apps.
 //! NVML has its own schedule and does not wake a sleeping card.
 
-use crate::diagnose::diagnose;
 use crate::gpu::{GpuUse, Gpus};
-use crate::history::Shared;
 use crate::model::*;
 use crate::net::{self, Flow, Flows};
 use crate::procs::{Fds, Scanner};
@@ -20,8 +18,7 @@ use std::io::Read;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
-use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::sync::Arc;
 
 const MAX_CPUS: usize = 4096;
 const GAP_S: f64 = 3.0;
@@ -1111,44 +1108,6 @@ fn statvfs(p: &Path) -> Option<(u64, u64)> {
     Some((total, total.saturating_sub(free)))
 }
 
-/// Seconds since boot, including time asleep (unlike `Instant`), so that gaps can be detected.
-fn boottime() -> f64 {
-    let mut t = libc::timespec { tv_sec: 0, tv_nsec: 0 };
-    // SAFETY: pointer to a valid local variable.
-    unsafe { libc::clock_gettime(libc::CLOCK_BOOTTIME, &mut t) };
-    t.tv_sec as f64 + t.tv_nsec as f64 / 1e9
-}
-
-pub fn spawn(root: PathBuf, shared: Arc<Mutex<Shared>>, wake: impl Fn() + Send + 'static) {
-    let body = move || {
-        let mut c = Collector::new(&root);
-        let step = Duration::from_secs(1);
-        let mut next = Instant::now();
-        loop {
-            let wall = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
-            let mut s = c.tick(boottime(), wall);
-            {
-                let mut g = shared.lock().unwrap_or_else(PoisonError::into_inner);
-                c.watch(g.watch);
-                s.verdict = diagnose(&s, g.hist.leak());
-                g.hist.push(s);
-                g.detail = c.detail();
-            }
-            wake();
-            next += step;
-            // A tick that takes over 1 second drops the missed deadlines instead of queueing them.
-            let now = Instant::now();
-            while next <= now {
-                next += step;
-            }
-            std::thread::sleep(next - now);
-        }
-    };
-    if let Err(e) = std::thread::Builder::new().name("collect".into()).spawn(body) {
-        eprintln!("{}", crate::i18n::trf("mach: could not create the collector thread: {e}", &[("e", &e)]));
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1573,7 +1532,7 @@ mod tests {
         let (mut apps_sum, mut card_sum) = (0.0f64, 0.0f64);
         let mut top = String::new();
         for i in 0..12 {
-            let s = c.tick(boottime(), 0);
+            let s = c.tick(crate::boottime(), 0);
             // The first two ticks only take baselines.
             if i >= 2 {
                 let phys = s.sys.nets.iter().filter(|n| n.kind == NetKind::Phys);
@@ -1587,7 +1546,7 @@ mod tests {
                 let who = who.map(|p| format!("{}/{} {:.0}", p.name, p.key.pid, p.net_rx + p.net_tx));
                 top = format!("{top}\nprocess: {}", who.collect::<Vec<_>>().join(", "));
             }
-            std::thread::sleep(Duration::from_secs(1));
+            std::thread::sleep(std::time::Duration::from_secs(1));
         }
         println!("app {:.0} B/s, card {:.0} B/s, ratio {:.2}", apps_sum / 10.0, card_sum / 10.0, apps_sum / card_sum);
         println!("{top}");
@@ -1621,10 +1580,10 @@ mod tests {
     #[ignore = "reads the real GPU"]
     fn machine_gpu() {
         let mut c = Collector::new(Path::new("/"));
-        let mut s = c.tick(boottime(), 0);
+        let mut s = c.tick(crate::boottime(), 0);
         for _ in 0..30 {
-            std::thread::sleep(Duration::from_secs(1));
-            s = c.tick(boottime(), 0);
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            s = c.tick(crate::boottime(), 0);
         }
         for g in &s.sys.gpus {
             let (used, total) = (g.mem_used >> 20, g.mem_total >> 20);

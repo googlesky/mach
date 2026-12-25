@@ -7,7 +7,7 @@ mod pulse;
 
 use crate::history::History;
 use crate::i18n::{key, lang, tr, trf};
-use crate::model::{CoreKind, Gpu, Level, NetKind, Proc, Snapshot};
+use crate::model::{CoreKind, Gpu, LINUX, Level, NetKind, Proc, Snapshot};
 use crate::theme::{self, Face, Res, accent, canvas, caution, danger, hue, mix, muted, panel, primary, rule};
 use crate::ui::galley;
 use eframe::egui::{
@@ -90,7 +90,11 @@ enum Track {
 }
 
 /// Drawing order: two neighboring colors can always be told apart by color blind people (see `theme::Res`).
-const TRACKS: [Track; 5] = [Track::Mem, Track::Gpu, Track::Disk, Track::Net, Track::Wait];
+const TRACKS: &[Track] = if LINUX {
+    &[Track::Mem, Track::Gpu, Track::Disk, Track::Net, Track::Wait]
+} else {
+    &[Track::Mem, Track::Gpu, Track::Disk, Track::Net]
+};
 
 impl Track {
     /// Short name at the head of a narrow column.
@@ -1267,19 +1271,21 @@ fn header(ui: &egui::Ui, p: &Painter, plan: &Plan, s: &Snapshot, max: [f32; 2]) 
     // One block's click area, the color stripe on top of it and its tooltip. `about` is what the tooltip says.
     let mut head = |x: Rangef, res: Option<Res>, name: &str, number: &str, about: &str| {
         let area = Rect::from_x_y_ranges(x, y + 4.0..=y + HEAD_H - 2.0);
-        let sense = if res.is_some() { Sense::click() } else { Sense::hover() };
+        // Outside Linux the traffic of each app is unknown, so there is no list to open.
+        let click = res.filter(|r| LINUX || *r != Res::Net);
+        let sense = if click.is_some() { Sense::click() } else { Sense::hover() };
         let hit = ui.interact(area, ui.scope_id().with(("head", name)), sense);
         hit.widget_info(|| {
-            let role = if res.is_some() { Role::Button } else { Role::Label };
+            let role = if click.is_some() { Role::Button } else { Role::Label };
             WidgetInfo::labeled(role, true, format!("{name} {number}, {about}"))
         });
-        if res.is_some() && (hit.hovered() || hit.has_focus()) {
+        if click.is_some() && (hit.hovered() || hit.has_focus()) {
             p.rect_filled(area, 0.0, panel());
         }
         p.rect_filled(area.with_max_y(area.top() + 3.0), 0.0, res.map_or_else(muted, hue));
         let mut hint = vec![format!("{name} {number}"), about.to_owned()];
         hint.retain(|l| !l.trim().is_empty());
-        if let Some(r) = res {
+        if let Some(r) = click {
             hint.push(trf("Click to list the apps that use the most: {name}", &[("name", &name)]));
             if matches!(r, Res::Disk | Res::Net) {
                 hint.push(tr("The width is a square root, so small traffic still shows.").to_owned());

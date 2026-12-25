@@ -10,7 +10,7 @@ Add eleven new features. (1) Strata: a core × time heatmap, one layer per settl
 
 Constraints: Linux only, cgroup v2, stable Rust 1.100.1, edition 2024, eframe/egui 0.38.1, the wgpu renderer. No sudo, no setcap. Where permission is missing, hide the thing or state the coverage. The only dependencies are `eframe` and `libc`, plus `egui_kittest` for dev. The interface is in English by default and can be switched to another language (section 10).
 
-Out of scope: Windows, macOS, cgroup v1, a config file, saving history to disk, UDP and QUIC per process, I/O per app for user units (their cgroups are not delegated `io`), container names via `podman ps`.
+Out of scope: cgroup v1, a config file, saving history to disk, UDP and QUIC per process, I/O per app for user units (their cgroups are not delegated `io`), container names via `podman ps`.
 
 Targets, measured as in section 8.1 on the target machine (32 cores, about 1,250 processes):
 
@@ -31,10 +31,10 @@ Three layers: `collect` reads the machine and emits a `Snapshot`, `history` hold
 
 | File | Responsibility | Uses |
 |---|---|---|
-| `src/main.rs` | Command-line arguments, `NativeOptions`, spawning the collector thread, `--headless` mode | every module |
+| `src/main.rs` | Command-line arguments, `NativeOptions`, the collector thread and its clock, `--headless` mode | every module |
 | `src/model.rs` | Every type that crosses a module boundary (section 3.1) | std |
 | `src/theme.rs` | Colours, ramp, fonts, text sizes, number formatting | egui, libc |
-| `src/collect.rs` | `Collector`: reads `/proc` and `/sys` on three ticks, computes deltas, groups apps, the thread loop | model, apps, gpu, net, libc |
+| `src/collect.rs` | `Collector`: reads `/proc` and `/sys` on three ticks, computes deltas, groups apps | model, apps, gpu, net, libc |
 | `src/procs.rs` | Process scan, process details (split from `collect.rs` so it does not grow too long) | model, apps, libc |
 | `src/units.rs` | Numbers per cgroup, main command, grouping processes into apps | model, apps, procs |
 | `src/machine.rs` | The Machine tab | model, history, theme, tables, ui |
@@ -46,7 +46,8 @@ Three layers: `collect` reads the machine and emits a `Snapshot`, `history` hold
 | `src/history.rs` | Ring buffer, top-K trimming, heatmap matrix, RAM leak regression, A/B comparison | model |
 | `src/diagnose.rs` | Diagnosis rules → `Verdict` | model, theme |
 | `src/query.rs` | Parsing and matching the filter box | model |
-| `src/act.rs` | Signals, renice, `systemctl --user` | model, apps, libc |
+| `src/act.rs` | `Action`, `Sig` and the protection messages. `act/linux.rs`: signals, renice, `systemctl --user`. `act/portable.rs`: the same for Windows and macOS | model, apps, libc |
+| `src/portable.rs` | The collector for Windows and macOS, same interface as `collect.rs` (section 11) | model, act, sysinfo |
 | `src/strata.rs` | The history column on the left: core heatmap, five resource tracks, surface strip, cursor. `strata/marks.rs` draws events and marks, `strata/pulse.rs` the settling beat | model, history, theme |
 | `src/compare.rs` | The Compare tab | model, history, theme, ui |
 | `src/i18n.rs` | Languages, `.po` files, messages that are translated when drawn (section 10) | std |
@@ -625,7 +626,7 @@ At most 192 grains, drawn directly with `painter.rect_filled`. A grain's positio
 - Without focus: no motion, 1 frame per snapshot. Minimised or covered (`ViewportInfo::minimized`, `occluded`): nothing is drawn, the collector thread still records history.
 - No hover effect on table rows, no fade when switching tabs.
 - Data tables do not interpolate. A number that changes changes at once.
-- The `M` key turns all motion off and on, for people who are bothered by animation.
+- The `M` key turns all motion off and on, for people who are bothered by animation. It starts off when there is no GPU: in a Windows virtual machine the animation took 291% of a core.
 
 ## 8. Testing and measuring
 
@@ -663,3 +664,30 @@ Tests never send signals or call `systemctl` on anything other than child proces
 - Fixed app names ("Linux kernel", "Outside any cgroup", "Login session {n}", "systemd (user session)") are translated at draw time. `Namer` reads `Name[<code>]`, and a language change clears the name cache.
 - Tests: `every_language_is_complete` scans the keys in the code and checks them against every `.po` file. Also: a pseudo-language (`i18n::tests::set_pseudo`) goes through every tab to catch text that was not translated; switching language while running must give a picture identical to opening straight in that language (the `strata` cache contains text).
 - Words banned from the English diagnosis sentences: "caused by", "culprit", "slowed down by".
+
+## 11. Windows and macOS
+
+`portable.rs` replaces `collect.rs` there and has the same methods: `new`, `tick`, `watch`, `detail`. It sits on the `sysinfo` crate, which is not a dependency of the Linux build. The file is also compiled into the Linux test build, so most of its logic is tested on every run of `cargo test`.
+
+| Decision | Reason |
+|---|---|
+| An app is the outermost `.app` bundle on macOS and the program file on Windows. Anything else is grouped by name | Neither system has units. Parent processes do not work either: Explorer is the parent of nearly everything on Windows, `launchd` on macOS |
+| `ProcKey.start` is Unix seconds there, clock ticks since boot on Linux | It only has to tell a process from a later one with the same PID |
+| A process is scanned every other tick, like on Linux | One scan of all processes costs far more than the other readings |
+| `measured(title)` in `model.rs` lists the numbers that only Linux gives, and columns, rows and pairs ask it | An empty column would look like a zero |
+| No Waiting column in the history, no pressure section, no pressure sentence | There is no counterpart to PSI |
+| On macOS memory in use is `used_memory()`, not `total - available_memory()` | macOS counts active pages as available |
+| CPU limits on Windows are affinity masks, macOS has none | Job objects can cap a percentage, but only for processes put into the job, and that cannot be undone |
+| Windows: TERM posts `WM_CLOSE` to the windows of the process | There are no signals. Programs can still ask to save |
+| Windows: freezing uses `NtSuspendProcess`, and closing mach resumes everything it froze | It is not documented, but process tools have relied on it since Windows XP. Windows does not say which processes are suspended, so nobody could tell later |
+| Windows: `conhost`, `msedgewebview2` and crash reporters belong to the program that started them | As apps of their own, ending "msedgewebview2" would empty the windows of unrelated programs |
+| macOS: programs of the system (`/System/Library`, `/usr/libexec`) are locked as apps | One agent serves many apps. Single processes can still be ended in the Processes tab, after a question |
+| CPU per process comes from the difference between two totals, not from `cpu_usage()` | On Windows the second reading of a process divides by the time since boot, so everything new showed near 0% |
+| CPU time and memory of processes one may not open come from the list of the system: `NtQuerySystemInformation` on Windows, `/bin/ps` on macOS | Without them `WindowServer`, `mds` and every Windows service read as 0, and the line at the top would blame the wrong app. `ps` is setuid root, so it sees what mach cannot. It takes 34 ms on a virtual Mac with 463 processes, every other second |
+| A GPU without a load reading is drawn like a sleeping one | 0% would be a made-up number. Most virtual machines have no reading |
+| Free space of disks is read every 10 seconds, the traffic every second | macOS computes the free space on request, which is slow |
+| Light or dark follows the system while running | winit reports it there, unlike on Linux |
+
+Protected processes: the session list in `portable.rs` (`csrss`, `dwm`, `explorer`, `launchd`, `WindowServer` and so on), mach itself, and everything that belongs to another user.
+
+GitHub Actions builds, tests and starts the program on all three systems for each push (`.github/workflows/ci.yml`). A tag that starts with `v` builds the packages and publishes a release (`release.yml`).

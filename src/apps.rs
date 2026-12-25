@@ -279,7 +279,6 @@ fn desktop_name(text: &str, code: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::os::unix::fs::MetadataExt;
 
     const U: &str = "/user.slice/user-1000.slice/user@1000.service";
     const KONSOLE_OWN: &str = "/user.slice/user-1000.slice/user@1000.service/app.slice/app-org.kde.konsole-9080.scope";
@@ -566,8 +565,10 @@ mod tests {
 
     /// Scan the real /proc, read only. Run: cargo test -- --ignored --nocapture machine_scan
     #[test]
+    #[cfg(target_os = "linux")]
     #[ignore]
     fn machine_scan() {
+        use std::os::unix::fs::MetadataExt;
         let own = std::fs::read_to_string("/proc/self/cgroup").unwrap_or_default();
         let own_cg = own.lines().find_map(|l| l.strip_prefix("0::")).unwrap_or("/").to_string();
         let uid = std::fs::metadata("/proc/self").map(|m| m.uid()).unwrap_or(0);

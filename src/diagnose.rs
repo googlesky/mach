@@ -2,7 +2,7 @@
 
 use crate::history::Leak;
 use crate::i18n::{Arg, Msg, key};
-use crate::model::{App, AppKind, Cause, Level, Snapshot, Str, Verdict};
+use crate::model::{App, AppKind, Cause, LINUX, Level, Snapshot, Str, Verdict};
 
 const MIB: f32 = 1048576.0;
 
@@ -112,7 +112,7 @@ pub fn diagnose(s: &Snapshot, leak: Option<&Leak>) -> Verdict {
         return verdict(Level::Note, Cause::Warmup, Msg::new("Sampling."), Vec::new(), None);
     }
     let mut v = rules(s, leak.filter(|l| l.rate.is_finite() && l.rate > 0.0));
-    if !s.sys.psi.ok {
+    if LINUX && !s.sys.psi.ok {
         v.detail.push(Msg::new(
             "This machine doesn't allow reading PSI, so there's no telling which programs are waiting.",
         ));
@@ -395,7 +395,9 @@ mod tests {
         diagnose(s, None).cause
     }
 
+    #[cfg(target_os = "linux")]
     const NO_PSI_EN: &str = "This machine doesn't allow reading PSI, so there's no telling which programs are waiting.";
+    #[cfg(target_os = "linux")]
     const NO_PSI_VI: &str = "Máy này không cho đọc PSI nên không biết chương trình nào đang phải chờ.";
 
     #[test]
@@ -789,6 +791,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "linux")] // only there the missing PSI is worth a sentence
     fn swap() {
         let mut s = snap();
         s.sys.mem.swap_out = 10.0 * MIB;
@@ -917,6 +920,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "linux")]
     fn without_psi() {
         let mut s = with_apps(snap(), busy_apps());
         s.sys.psi.ok = false;

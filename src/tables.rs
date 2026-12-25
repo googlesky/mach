@@ -4,7 +4,7 @@
 use crate::act::{self, Action, Sig};
 use crate::apps::display_name;
 use crate::i18n::{Arg, Msg, key, lang, tr, trf};
-use crate::model::{App, AppKind, Detail, Guard, Proc, ProcKey, Snapshot, Str};
+use crate::model::{App, AppKind, Detail, Guard, LINUX, Proc, ProcKey, Snapshot, Str, measured};
 use crate::query::{self, Query};
 use crate::theme::{self, Face, Res, accent, canvas, danger, muted, panel, primary, rule};
 use crate::ui::{galley, hline, put, vline};
@@ -72,7 +72,8 @@ pub fn layout<K: PartialEq>(
     flex_min: f32,
     sorted: Option<K>,
 ) -> Vec<(&Column<K>, Rangef)> {
-    let mut shown: Vec<&Column<K>> = cols.iter().collect();
+    // "User" is also the title of a CPU number on the Machine tab, which only Linux has. The owner is known everywhere.
+    let mut shown: Vec<&Column<K>> = cols.iter().filter(|c| c.title == "User" || measured(c.title)).collect();
     let fixed = |s: &[&Column<K>]| s.iter().map(|c| c.width).sum::<f32>();
     while fixed(&shown) + flex_min > x.span() {
         let can = |c: &Column<K>| c.drop > 0 && sorted.as_ref() != Some(&c.key);
@@ -251,6 +252,11 @@ fn cross(ui: &mut Ui, c: egui::Pos2, id: &str, label: &str) -> egui::Response {
 }
 
 /// Name and number pairs, one per line. Returns the bottom edge.
+/// The numbers this system tells, with their titles in the language in use.
+pub fn known<const N: usize>(list: [(&'static str, String); N]) -> Vec<(&'static str, String)> {
+    list.into_iter().filter(|(k, _)| measured(k)).map(|(k, v)| (tr(k), v)).collect()
+}
+
 fn pairs(ui: &mut Ui, at: egui::Pos2, width: f32, list: &[(&str, String)]) -> f32 {
     for (i, (k, v)) in list.iter().enumerate() {
         let y = at.y + 9.0 + i as f32 * 18.0;
@@ -976,7 +982,7 @@ impl Tables {
         live: &Snapshot,
         detail: Option<&Detail>,
     ) {
-        let Some(key) = self.selected else { return };
+        let Some(id) = self.selected else { return };
         let (mut ui, closed) = pane_frame(ui, pane, side);
         if closed {
             self.selected = None;
@@ -985,14 +991,14 @@ impl Tables {
         let ui = &mut ui;
         let (left, width, top) = (pane.left() + 12.0, pane.width() - 24.0, pane.top());
 
-        let now = find(&live.procs, key);
-        let shown = find(&snap.procs, key).or(now);
+        let now = find(&live.procs, id);
+        let shown = find(&snap.procs, id).or(now);
         if let Some(p) = shown {
             self.last_seen = p.clone();
         }
         let Some(p) = shown else {
-            if self.last_seen.key == key {
-                let who = format!("{} ({})", self.last_seen.name, key.pid);
+            if self.last_seen.key == id {
+                let who = format!("{} ({})", self.last_seen.name, id.pid);
                 let g = galley(ui, &who, Face::Strong, 15.0, primary(), width);
                 put(ui, pos2(left, top + 16.0), Align2::LEFT_CENTER, g);
             }
@@ -1035,26 +1041,26 @@ impl Tables {
         let mut y = self.buttons(ui, pos2(left, slot + 11.0), width, now, live);
         y = if side { y + 14.0 } else { put(ui, pos2(left, y + 8.0), Align2::LEFT_TOP, cmd).bottom() + 6.0 };
 
-        let d = detail.filter(|d| d.key == key);
+        let d = detail.filter(|d| d.key == id);
         let waiting = if now.is_some() { tr("reading") } else { "-" };
         let text = |f: &dyn Fn(&Detail) -> String| {
             d.map_or_else(|| waiting.to_owned(), |d| Some(f(d)).filter(|s| !s.is_empty()).unwrap_or("-".into()))
         };
         let size = |b: u64| if b == 0 { "0".into() } else { theme::bytes(b) };
-        let paths = [
-            (tr("Program"), text(&|d| d.exe.clone())),
-            (tr("Folder"), text(&|d| d.cwd.clone())),
-            (tr("Cgroup"), text(&|d| d.cgroup.clone())),
-            (tr("Parents"), ancestors(&live.procs, &p)),
-            (tr("Started"), text(&|d| theme::clock(d.started_wall))),
-        ];
-        let numbers = [
-            (tr("Open files"), text(&|d| theme::count(d.fds.into()))),
-            (tr("PSS"), text(&|d| size(d.pss))),
-            (tr("Swap"), text(&|d| size(d.vm_swap))),
-            (tr("Bytes read"), text(&|d| size(d.read_total))),
-            (tr("Bytes written"), text(&|d| size(d.write_total))),
-        ];
+        let paths = known([
+            (key("Program"), text(&|d| d.exe.clone())),
+            (key("Folder"), text(&|d| d.cwd.clone())),
+            (key("Cgroup"), text(&|d| d.cgroup.clone())),
+            (key("Parents"), ancestors(&live.procs, &p)),
+            (key("Started"), text(&|d| theme::clock(d.started_wall))),
+        ]);
+        let numbers = known([
+            (if cfg!(windows) { key("Handles") } else { key("Open files") }, text(&|d| theme::count(d.fds.into()))),
+            (key("PSS"), text(&|d| size(d.pss))),
+            (key("Swap"), text(&|d| size(d.vm_swap))),
+            (key("Bytes read"), text(&|d| size(d.read_total))),
+            (key("Bytes written"), text(&|d| size(d.write_total))),
+        ]);
         let (at, numbers_at, value_w) = if side {
             (pos2(left, y), pos2(left, y + 100.0), width - 68.0)
         } else {
@@ -1129,6 +1135,7 @@ impl Tables {
 
     fn signal(&mut self, ctx: &egui::Context, target: ProcKey, name: &str, sig: Sig) {
         let (what, done) = match sig {
+            Sig::Term if !LINUX => (key("terminate {name}"), key("Asked {name} to quit.")),
             Sig::Term => (key("terminate {name}"), key("Terminated {name}.")),
             Sig::Kill => (key("kill {name}"), key("Killed {name}.")),
             Sig::Stop => (key("pause {name}"), key("Paused {name}.")),
@@ -1426,6 +1433,8 @@ fn paint_row(
             Col::Net if p.net_ok => hot(theme::bytes(whole(p.net_rx + p.net_tx)), net_level(p.net_rx + p.net_tx)),
             Col::Disk | Col::Net => dash(),
             Col::Gpu => hot(theme::pct(p.gpu), gpu_level(p.gpu)),
+            // Every process has a thread, so 0 means it could not be read.
+            Col::Threads if p.threads == 0 => dash(),
             Col::Threads => number(theme::count(p.threads.into())),
             Col::Nice => heat(ui, rect, x, &p.nice.to_string().replace('-', "−"), paper, None, ink),
             Col::State => text(tr(if row.dead { key("exited") } else { state_name(p.state) })),

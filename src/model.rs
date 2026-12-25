@@ -10,7 +10,45 @@ pub type Str = Arc<str>; // strings shared between ticks
 pub struct ProcKey {
     pub pid: Pid,
     pub start: u64,
-} // start: field 22 of /proc/pid/stat, clock ticks since boot
+} // start: field 22 of /proc/pid/stat, clock ticks since boot. Unix seconds on Windows and macOS
+
+pub const LINUX: bool = cfg!(target_os = "linux");
+
+/// Whether this system tells the number under this title. The interface leaves out what is not measured, so an empty
+/// column never looks like a zero.
+pub fn measured(title: &str) -> bool {
+    const LINUX_ONLY: [&str; 21] = [
+        "Net/s",
+        "Swap",
+        "Power",
+        "CPU wait",
+        "RAM wait",
+        "Disk wait",
+        "Held back",
+        "Cgroup",
+        "PSS",
+        "User",
+        "System",
+        "I/O wait",
+        "Interrupts",
+        "Stolen by VM",
+        "Throttling",
+        "Running",
+        "Blocked",
+        "Swapped in",
+        "Swapped out",
+        "Shared (shmem)",
+        "Kernel and other",
+    ];
+    let missing = if cfg!(windows) {
+        // Windows counts its file cache as free memory.
+        title.starts_with("Load, ") || title == "File cache"
+    } else {
+        // macOS tells the threads of the user's own processes only.
+        matches!(title, "CPU limit" | "Thread count")
+    };
+    LINUX || !(missing || LINUX_ONLY.contains(&title))
+}
 
 #[derive(Clone, Debug, Default)]
 pub struct Snapshot {

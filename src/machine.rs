@@ -3,8 +3,8 @@
 
 use crate::history::History;
 use crate::i18n::{key, tr, trf, trn};
-use crate::model::{BatStatus, Core, CoreKind, NetKind, PowerSrc, Snapshot};
-use crate::tables::{PER_POINT, POINTS, spark};
+use crate::model::{BatStatus, Core, CoreKind, LINUX, NetKind, PowerSrc, Snapshot, measured};
+use crate::tables::{PER_POINT, POINTS, known, spark};
 use crate::theme::{self, Face, Res, accent, caution, danger, hue, muted, panel, primary, rule};
 use crate::ui::{galley, hline, put, vline};
 use eframe::egui::{self, Align2, Color32, Rect, Ui, pos2, vec2};
@@ -201,24 +201,24 @@ fn cpu(p: &mut Page, s: &Snapshot) {
     let n = if p.w >= 680.0 { 4 } else { 2 };
     p.pairs(
         n,
-        &[
-            (tr("Total"), theme::pct(c.total)),
-            (tr("User"), theme::pct(c.user)),
-            (tr("System"), theme::pct(c.system)),
-            (tr("I/O wait"), theme::pct(c.iowait)),
-            (tr("Interrupts"), theme::pct(c.irq)),
-            (tr("Stolen by VM"), theme::pct(c.steal)),
-            (tr("Package temp"), temp(c.pkg_temp)),
-            (tr("Throttling"), format!("{} ms/s", dec(c.throttle_ms, 0))),
-            (tr("Load, 1 min"), dec(y.load[0], 2)),
-            (tr("Load, 5 min"), dec(y.load[1], 2)),
-            (tr("Load, 15 min"), dec(y.load[2], 2)),
-            (tr("Uptime"), uptime(y.uptime)),
-            (tr("Process count"), theme::count(y.n_procs.into())),
-            (tr("Thread count"), theme::count(y.n_threads.into())),
-            (tr("Running"), theme::count(c.running.into())),
-            (tr("Blocked"), theme::count(c.blocked.into())),
-        ],
+        &known([
+            (key("Total"), theme::pct(c.total)),
+            (key("User"), theme::pct(c.user)),
+            (key("System"), theme::pct(c.system)),
+            (key("I/O wait"), theme::pct(c.iowait)),
+            (key("Interrupts"), theme::pct(c.irq)),
+            (key("Stolen by VM"), theme::pct(c.steal)),
+            (key("Package temp"), temp(c.pkg_temp)),
+            (key("Throttling"), format!("{} ms/s", dec(c.throttle_ms, 0))),
+            (key("Load, 1 min"), dec(y.load[0], 2)),
+            (key("Load, 5 min"), dec(y.load[1], 2)),
+            (key("Load, 15 min"), dec(y.load[2], 2)),
+            (key("Uptime"), uptime(y.uptime)),
+            (key("Process count"), theme::count(y.n_procs.into())),
+            (key("Thread count"), theme::count(y.n_threads.into())),
+            (key("Running"), theme::count(c.running.into())),
+            (key("Blocked"), theme::count(c.blocked.into())),
+        ]),
     );
     if let Some(name) = &y.sched_ext {
         p.kv(tr("Scheduler"), &trf("{name} (sched_ext)", &[("name", name)]));
@@ -230,7 +230,13 @@ fn cores(p: &mut Page, cores: &[Core]) {
         return;
     }
     let hot = cores.iter().any(|c| c.throttled);
-    let note = if hot { tr("load, MHz, °C; yellow bar: thermal throttling") } else { tr("load, MHz, °C") };
+    let note = if hot {
+        tr("load, MHz, °C; yellow bar: thermal throttling")
+    } else if LINUX {
+        tr("load, MHz, °C")
+    } else {
+        tr("load, MHz")
+    };
     p.section(tr("Cores"), note, hue(Res::Cpu));
     // Only split into 16, 8, 4 or 2 so that two groups of 16 cores leave no uneven row.
     let cols = [16, 8, 4].into_iter().find(|&n| p.w / n as f32 >= 80.0).unwrap_or(2);
@@ -273,6 +279,9 @@ fn core_cell(p: &mut Page, x: f32, cell: f32, id: usize, c: &Core) {
     p.fill(left, y + 20.0, w, 8.0, panel());
     p.fill(left, y + 20.0, w * busy, 8.0, hue(Res::Cpu));
     p.text(left, y + 37.0, Align2::LEFT_CENTER, &mhz(c.mhz), Face::Num, 11.0, muted(), w);
+    if !LINUX {
+        return;
+    }
     let t = temp(c.temp.map(f32::from));
     p.text(right, y + 37.0, Align2::RIGHT_CENTER, &t, Face::Num, 11.0, muted(), w);
 }
@@ -283,26 +292,29 @@ fn memory(p: &mut Page, s: &Snapshot) {
     p.section(tr("Memory"), &trf("{total} total, {avail} available", &[("total", &total), ("avail", &avail)]), ink);
     // The kernel's Cached already includes shmem, so subtract it.
     let cache = m.cached.saturating_sub(m.shmem);
-    let known = [m.anon, cache, m.shmem, m.free].into_iter().fold(0u64, u64::saturating_add);
+    let told = [m.anon, cache, m.shmem, m.free].into_iter().fold(0u64, u64::saturating_add);
     let parts = [
-        (tr("Programs (anon)"), m.anon, ink),
-        (tr("File cache"), cache, theme::mix(panel(), ink, 0.6)),
-        (tr("Shared (shmem)"), m.shmem, theme::mix(panel(), ink, 0.35)),
-        (tr("Kernel and other"), m.total.saturating_sub(known), rule()),
-        (tr("Free"), m.free, panel()),
+        // Elsewhere there is one number for everything in use.
+        (if LINUX { key("Programs (anon)") } else { key("Used") }, m.anon, ink),
+        (key("File cache"), cache, theme::mix(panel(), ink, 0.6)),
+        (key("Shared (shmem)"), m.shmem, theme::mix(panel(), ink, 0.35)),
+        (key("Kernel and other"), m.total.saturating_sub(told), rule()),
+        (key("Free"), m.free, panel()),
     ];
     p.y += 8.0;
     p.bar(20.0, &parts.map(|(_, b, color)| (ratio(b, m.total), color)));
     p.y += 4.0;
-    for (name, b, color) in parts {
+    for (name, b, color) in parts.into_iter().filter(|p| measured(p.0)) {
         p.fill(p.x, p.y + 7.0, 10.0, 10.0, color);
         if color == panel() {
             let swatch = Rect::from_min_size(pos2(p.x, p.y + 7.0), vec2(10.0, 10.0));
             p.ui.painter().rect_stroke(swatch, 0.0, (1.0, rule()), egui::StrokeKind::Inside);
         }
-        p.row(18.0, name, primary(), &[(88.0, &theme::bytes(b)), (56.0, &theme::pct(ratio(b, m.total) * 100.0))]);
+        p.row(18.0, tr(name), primary(), &[(88.0, &theme::bytes(b)), (56.0, &theme::pct(ratio(b, m.total) * 100.0))]);
     }
-    p.row(18.0, tr("Waiting to be written"), muted(), &[(88.0, &theme::bytes(m.dirty)), (56.0, "")]);
+    if LINUX {
+        p.row(18.0, tr("Waiting to be written"), muted(), &[(88.0, &theme::bytes(m.dirty)), (56.0, "")]);
+    }
     if m.oom_60s > 0 {
         p.row(18.0, tr("Killed for lack of RAM, last 60 s"), danger(), &[(56.0, &theme::count(m.oom_60s.into()))]);
     }
@@ -318,8 +330,11 @@ fn memory(p: &mut Page, s: &Snapshot) {
         p.bar(8.0, &[(ratio(m.swap_used, m.swap_total), ink)]);
         p.kv(tr("Used"), &used);
     }
-    p.kv(tr("Swapped in"), &theme::rate(m.swap_in));
-    p.kv(tr("Swapped out"), &theme::rate(m.swap_out));
+    for (name, value) in
+        known([(key("Swapped in"), theme::rate(m.swap_in)), (key("Swapped out"), theme::rate(m.swap_out))])
+    {
+        p.kv(name, &value);
+    }
     if let Some(z) = &m.zram {
         let times = if z.compr == 0 { NONE.into() } else { format!("{}×", dec(ratio(z.orig, z.compr), 1)) };
         p.kv(tr("zram: original data"), &theme::bytes(z.orig));
@@ -330,6 +345,9 @@ fn memory(p: &mut Page, s: &Snapshot) {
 }
 
 fn pressure(p: &mut Page, s: &Snapshot) {
+    if !LINUX {
+        return;
+    }
     let psi = &s.sys.psi;
     p.section(tr("Pressure (PSI)"), tr("share of time spent waiting"), muted());
     if !psi.ok {
@@ -383,14 +401,14 @@ fn storage(p: &mut Page, s: &Snapshot) {
     if !s.sys.disks.is_empty() {
         p.section(tr("Disk"), "", hue(Res::Disk));
         let cols = [86.0, 86.0, 44.0, 44.0];
-        p.head(
-            tr("Device"),
-            &[(cols[0], tr("Read")), (cols[1], tr("Write")), (cols[2], tr("Busy")), (cols[3], tr("Temp"))],
-        );
+        // Load and temperature of a disk are known on Linux only.
+        let n = if LINUX { 4 } else { 2 };
+        let titles = [(cols[0], tr("Read")), (cols[1], tr("Write")), (cols[2], tr("Busy")), (cols[3], tr("Temp"))];
+        p.head(tr("Device"), &titles[..n]);
         for d in &s.sys.disks {
             let values = [theme::rate(d.read), theme::rate(d.write), theme::pct(d.busy), temp(d.temp)];
             let row: [(f32, &str); 4] = std::array::from_fn(|i| (cols[i], values[i].as_str()));
-            p.row(0.0, &d.name, primary(), &row);
+            p.row(0.0, &d.name, primary(), &row[..n]);
         }
     }
     if !s.sys.mounts.is_empty() {

@@ -1258,3 +1258,33 @@ msgstr "R"
 
 msgid "D"
 msgstr "Đ"
+
+msgid "Needs administrator rights"
+msgstr "Cần quyền quản trị viên"
+
+msgid "Priority on Windows goes from −2 (high) to 2 (idle)."
+msgstr "Mức ưu tiên trên Windows chạy từ −2 (cao) đến 2 (khi rảnh)."
+
+msgid "This process has no window to close. Use KILL to end it."
+msgstr "Tiến trình này không có cửa sổ để đóng. Dùng KILL để kết thúc."
+
+msgid "This system cannot limit the CPU of an app."
+msgstr "Hệ điều hành này không kìm được CPU của ứng dụng."
+
+msgid "mach: average CPU {cpu}% of one core, memory {anon}"
+msgstr "mach: CPU trung bình {cpu}% một lõi, bộ nhớ {anon}"
+
+msgid "{time} CPU {cpu} | processes {procs} | apps {apps} | RAM {used} / {total} | swap {swap} | temp {temp} | net in {rx} out {tx} | disk read {r} write {w}"
+msgstr "{time} CPU {cpu} | tiến trình {procs} | ứng dụng {apps} | RAM {used} / {total} | swap {swap} | nhiệt {temp} | mạng nhận {rx} gửi {tx} | đĩa đọc {r} ghi {w}"
+
+msgid "load, MHz"
+msgstr "mức bận, xung MHz"
+
+msgid "Handles"
+msgstr "Handle"
+
+msgid "Asked {name} to quit."
+msgstr "Đã yêu cầu {name} thoát."
+
+msgid "Its windows are asked to close, so it can still offer to save. Without a window it ends at once."
+msgstr "Các cửa sổ được yêu cầu đóng nên nó vẫn kịp hỏi lưu. Không có cửa sổ thì kết thúc ngay."

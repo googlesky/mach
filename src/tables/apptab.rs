@@ -87,7 +87,7 @@ pub(super) fn find_app<'a>(apps: &'a [App], key: &str) -> Option<&'a App> {
 
 /// Why it must not be limited, frozen or ended. Returns a key.
 fn blocked(a: &App) -> Option<&'static str> {
-    if a.units.is_empty() { Some(NO_UNIT) } else { act::reason(a.guard) }
+    if LINUX && a.units.is_empty() { Some(NO_UNIT) } else { act::reason(a.guard) }
 }
 
 /// Text of the confirm box for an app, rebuilt every frame from the live snapshot.
@@ -110,7 +110,12 @@ pub(super) fn prompt(live: &Snapshot, id: &str, name: &str, freeze: bool) -> Res
         let yes = trn(n, key("End {name} (1 process)"), key("End {name} ({n} processes)"), &[("name", &name)]);
         // A command's unit is the whole terminal window (a tmux scope), so the shell inside goes with it.
         let body = match a.kind {
-            AppKind::Command => tr("The terminal holding it closes too, shell included. Unsaved data may be lost."),
+            AppKind::Command if LINUX => {
+                tr("The terminal holding it closes too, shell included. Unsaved data may be lost.")
+            }
+            _ if cfg!(windows) => {
+                tr("Its windows are asked to close, so it can still offer to save. Without a window it ends at once.")
+            }
             _ => tr("All its processes are stopped, unsaved data may be lost."),
         };
         (yes, body)
@@ -1074,27 +1079,27 @@ impl Tables {
             let n = (a.units.len() - shown) as u64;
             units.push(trn(n, key("and 1 more unit"), key("and {n} more units"), &[]));
         }
-        if units.is_empty() {
+        if LINUX && units.is_empty() {
             units.push(tr("Belongs to no systemd unit.").into());
         }
         let held = if cursor.is_none() { self.apps.state_of(&a) } else { Held::of(&a) };
         let psi = |v: f32| if v.is_finite() && v >= 0.0 { theme::pct(v) } else { tr("not measured").into() };
         let io = if a.io_cov == Cov::None { "-".into() } else { theme::bytes(whole(a.io_r + a.io_w)) };
-        let waits = [
-            (tr("CPU wait"), psi(a.psi[0])),
-            (tr("RAM wait"), psi(a.psi[1])),
-            (tr("Disk wait"), psi(a.psi[2])),
-            (tr("Held back"), theme::pct(a.throttled)),
-            (tr("CPU limit"), held.limit().unwrap_or_else(|| tr("none").into())),
-        ];
+        let waits = known([
+            (key("CPU wait"), psi(a.psi[0])),
+            (key("RAM wait"), psi(a.psi[1])),
+            (key("Disk wait"), psi(a.psi[2])),
+            (key("Held back"), theme::pct(a.throttled)),
+            (key("CPU limit"), held.limit().unwrap_or_else(|| tr("none").into())),
+        ]);
         // All the numbers of the columns that may be dropped when narrow.
-        let uses = [
-            (tr("Swap"), theme::bytes(a.swap)),
-            (tr("Disk/s"), io),
-            (tr("Net/s"), theme::bytes(whole(a.net_rx + a.net_tx))),
-            (tr("GPU"), if finite(a.gpu) > 0.0 { theme::pct(a.gpu) } else { "0".into() }),
-            (tr("Power"), power_text(&a)),
-        ];
+        let uses = known([
+            (key("Swap"), theme::bytes(a.swap)),
+            (key("Disk/s"), io),
+            (key("Net/s"), theme::bytes(whole(a.net_rx + a.net_tx))),
+            (key("GPU"), if finite(a.gpu) > 0.0 { theme::pct(a.gpu) } else { "0".into() }),
+            (key("Power"), power_text(&a)),
+        ]);
         // The buttons are always near the top of the pane: in a short window the numbers get cut, not the buttons.
         // On the right, units, buttons, numbers and history stack vertically; below the table the buttons span
         // the width, history goes in the right column, units go last.
@@ -1201,10 +1206,15 @@ impl Tables {
             let res = row.add_enabled(on, b);
             res.on_disabled_hover_text(tr(why.unwrap_or(GONE))).clicked()
         };
-        let label = galley(&row, tr("CPU limit"), Face::Text, 13.0, muted(), 80.0);
-        row.add(egui::Label::new(label).selectable(false));
         let mut op = None;
-        if sys.sched_ext.is_some() {
+        // macOS can neither cap an app nor keep it on a few cores.
+        let can_limit = measured("CPU limit");
+        if can_limit {
+            let label = galley(&row, tr("CPU limit"), Face::Text, 13.0, muted(), 80.0);
+            row.add(egui::Label::new(label).selectable(false));
+        }
+        if !can_limit {
+        } else if cfg!(windows) || sys.sched_ext.is_some() {
             for n in CORES.into_iter().filter(|n| (*n as usize) < sys.cpu.cores.len()) {
                 let label = trn(n.into(), key("1 core"), key("{n} cores"), &[]);
                 if button(&mut row, &label, primary(), held.cores == Some(n as u16), on) {
@@ -1219,10 +1229,12 @@ impl Tables {
                 }
             }
         }
-        if button(&mut row, tr("No limit"), primary(), false, free) {
-            op = Some(Op::Quota(None));
+        if can_limit {
+            if button(&mut row, tr("No limit"), primary(), false, free) {
+                op = Some(Op::Quota(None));
+            }
+            row.add_space(12.0);
         }
-        row.add_space(12.0);
         if button(&mut row, if held.frozen { tr("Thaw") } else { tr("Freeze") }, primary(), false, on) {
             op = Some(Op::Freeze(!held.frozen));
         }
@@ -1314,6 +1326,7 @@ impl Tables {
             Op::Freeze(false) => {
                 (key("thaw {name}"), key("Thawed {name}."), Some(Want::Frozen(false)), Action::Freeze(a, false))
             }
+            Op::End if !LINUX => (key("end {name}"), key("Asked {name} to quit."), None, Action::End(a)),
             Op::End => (key("end {name}"), key("Ended {name}."), None, Action::End(a)),
         };
         let msg = |k| {

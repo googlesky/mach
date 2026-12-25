@@ -1,0 +1,93 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+        shell: bash
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - run: cargo fmt --check
+        if: runner.os == 'Linux'
+      - run: cargo clippy --all-targets -- -D warnings
+      # The picture tests compare pixels drawn by one particular GPU, so they stay on the developer's machine.
+      - run: >-
+          cargo test -- portable:: act:: i18n:: history:: diagnose:: query:: apps:: collect:: procs:: net:: units:: tests::lang
+      # The steps below also run after a failed test, to learn as much as possible from one run.
+      - run: cargo build --release
+        if: ${{ !cancelled() }}
+      - name: Collect for a few seconds
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          target/release/mach --headless 6 | tee headless.txt
+          # Seven lines: six ticks and the summary. Processes and RAM must be there.
+          test "$(wc -l < headless.txt)" -eq 7
+          if sed -n 6p headless.txt | grep -E 'processes 0 |RAM 0 '; then exit 1; fi
+      - name: Open the window (Windows)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          $env:MACH_STAT = "1"; $env:MACH_EXIT = "45"
+          $p = Start-Process target/release/mach.exe -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          Start-Sleep 30
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          (New-Object -ComObject WScript.Shell).AppActivate($p.Id)
+          # The keys of the first three tabs.
+          foreach ($tab in 1..3) {
+            [System.Windows.Forms.SendKeys]::SendWait("$tab")
+            Start-Sleep 3
+            [System.Drawing.Graphics]::FromImage($img).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $img.Save("$PWD/window-$tab.png")
+          }
+          $p.WaitForExit()
+          Get-Content out.txt, err.txt
+          if (-not (Select-String -Path out.txt, err.txt -Pattern "frames" -Quiet)) { exit 1 }
+      - name: Open the window (macOS)
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: |
+          MACH_STAT=1 MACH_EXIT=45 target/release/mach > out.txt 2>&1 &
+          sleep 30
+          # The keys of the first three tabs.
+          for tab in 1 2 3; do
+            osascript -e "tell application \"System Events\" to keystroke \"$tab\"" || true
+            sleep 3
+            screencapture -x window-$tab.png || true
+          done
+          wait
+          cat out.txt
+          grep -q frames out.txt
+      - uses: actions/upload-artifact@v7
+        if: always() && runner.os != 'Linux'
+        with:
+          name: window-${{ runner.os }}
+          path: |
+            window-*.png
+            headless.txt
+            out.txt
+            err.txt
