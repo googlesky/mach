@@ -47,6 +47,8 @@ jobs:
         run: |
           dir=mach-${{ matrix.name }}
           mkdir "$dir"
+          # The machines of GitHub have this library, a fresh Windows does not.
+          if grep -qai 'vcruntime140' target/release/mach.exe; then echo "needs VCRUNTIME140.dll"; exit 1; fi
           cp target/release/mach.exe README.md LICENSE "$dir"
           7z a "$dir.zip" "$dir" > /dev/null
           "$dir/mach.exe" --headless 3 | cat
