@@ -21,6 +21,8 @@ Bugs, problems and improvements noticed while working on something else.
 - [ ] Windows and macOS: scripts share one app. All `python` processes are one row, so End reaches every one of them.
 - [ ] Windows: affinity masks reach the 64 CPUs of one processor group, so limits by cores are wrong on larger machines.
 - [ ] Windows: disks are listed by drive letter, so two letters on one disk are two rows.
+- [ ] Windows and macOS: when the system gives no load for the GPU, the GPU column of the apps still shows numbers. In a Windows virtual machine they are the drawing work done by the CPU.
+- [ ] Without a GPU, drawing is expensive: in a Windows virtual machine with 4 cores mach took 127% to 233% of a core for the seconds after a key press. The cost of an idle window there has not been measured on its own.
 - [ ] The Windows and macOS packages are not signed. Both systems warn on the first start.
 - [ ] Pressing `mach --headless` in a Windows terminal returns to the prompt at once, because the program is not a console program. Pipe it (`mach --headless 5 | more`) to wait for it.
 
@@ -33,7 +35,8 @@ Bugs, problems and improvements noticed while working on something else.
 - [ ] NVML counts a card as idle when util is 0, so a load that uses only the encoder (NVENC) leaves watts and temperature up to 15 seconds old.
 - [ ] Several NVIDIA cards: if one card is asleep, no card is asked, and card names matched by order can be swapped.
 - [ ] Power per app: not tried on a machine with readable RAPL or a discharging battery. There are only tests with hand-computed values.
-- [ ] Windows and macOS: only tried on the machines of GitHub Actions. Sensors, GPU load, freezing and limiting need a real desktop.
+- [ ] Windows and macOS: only tried on the machines of GitHub Actions. Sensors, GPU load, freezing and limiting need a real desktop. So does a Windows account without administrator rights, which the runners do not have.
+- [ ] The Linux package for ARM has only run without a window.
 
 ## Done
 

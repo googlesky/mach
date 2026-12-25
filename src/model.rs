@@ -214,7 +214,7 @@ pub struct Gpu {
     pub watts: Option<f32>,
     pub mhz: Option<u16>,
     /// The card is runtime suspended: it is not queried so it stays
-    /// asleep, only the name and the known total VRAM remain.
+    /// asleep, only the name and the known total VRAM remain. Outside Linux: the system gave no load.
     pub asleep: bool,
 }
 #[derive(Clone, Debug, Default)]

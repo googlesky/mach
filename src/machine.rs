@@ -469,7 +469,7 @@ fn gpus(p: &mut Page, s: &Snapshot) {
             // A sleeping card is not queried so it has no numbers: only the known total VRAM is left.
             let total = if g.mem_total == 0 { NONE.into() } else { theme::bytes(g.mem_total) };
             let y = p.y;
-            p.row(0.0, "", muted(), &[(w.iter().sum(), tr("asleep"))]);
+            p.row(0.0, "", muted(), &[(w.iter().sum(), tr(crate::strata::NO_LOAD))]);
             p.text(p.x, y + ROW / 2.0, Align2::LEFT_CENTER, &total, Face::Num, 13.0, muted(), room);
             continue;
         }

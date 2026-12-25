@@ -59,6 +59,10 @@ jobs:
           codesign --verify --strict mach.app
           ditto -c -k --keepParent mach.app "mach-${{ matrix.name }}.zip"
           mach.app/Contents/MacOS/mach --headless 3
+          # Once more the way a double click does it: no terminal, and / as the current directory.
+          open -n -W --env MACH_STAT=1 --env MACH_EXIT=10 --stderr "$RUNNER_TEMP/app.txt" mach.app
+          cat "$RUNNER_TEMP/app.txt"
+          grep -q frames "$RUNNER_TEMP/app.txt"
       - uses: actions/upload-artifact@v7
         with:
           name: mach-${{ matrix.name }}

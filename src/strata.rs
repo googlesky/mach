@@ -351,6 +351,9 @@ fn net(s: &Snapshot) -> (f32, f32) {
     s.sys.nets.iter().filter(|n| n.kind == NetKind::Phys).fold((0.0, 0.0), |a, n| (a.0 + n.rx, a.1 + n.tx))
 }
 
+/// In place of the load of a GPU without one. Only Linux can tell that a card sleeps.
+pub const NO_LOAD: &str = if LINUX { key("asleep") } else { key("not measured") };
+
 /// Load of the busiest awake card. `None` when every card is asleep: a sleeping card has no number, it is not 0%.
 fn gpu(s: &Snapshot) -> Option<f32> {
     let gpus = &s.sys.gpus;
@@ -828,7 +831,7 @@ fn tip<'a>(hit: &Hit, group: impl Iterator<Item = &'a Snapshot>, per: u64) -> Ti
                 }
                 Track::Gpu if s.sys.gpus.is_empty() => tr("No GPU found").into(),
                 Track::Gpu => {
-                    let load = |g: &Gpu| if g.asleep { tr("asleep").into() } else { pct0(g.util) };
+                    let load = |g: &Gpu| if g.asleep { tr(NO_LOAD).into() } else { pct0(g.util) };
                     s.sys.gpus.iter().map(|g| format!("{} {}", g.name, load(g))).collect::<Vec<_>>().join(", ")
                 }
                 Track::Wait if !s.sys.psi.ok => tr("This machine does not expose PSI").into(),
@@ -1362,7 +1365,7 @@ fn header(ui: &egui::Ui, p: &Painter, plan: &Plan, s: &Snapshot, max: [f32; 2]) 
                     let busiest = s.sys.gpus.iter().filter(|g| !g.asleep).max_by(|a, b| a.util.total_cmp(&b.util));
                     (pct0(v), busiest.map_or_else(String::new, |g| g.name.to_string()))
                 }
-                None => ("–".into(), tr("asleep").into()),
+                None => ("–".into(), tr(NO_LOAD).into()),
             },
             Track::Disk => {
                 let (r, w) = disk(s);
