@@ -1,0 +1,24 @@
+[package]
+name = "mach"
+version = "0.1.0"
+edition = "2024"
+description = "Linux system monitor with a window of its own and a one-hour memory"
+repository = "https://github.com/googlesky/mach"
+rust-version = "1.96"
+license = "MIT"
+publish = false
+
+[dependencies]
+eframe = "0.38.1"
+libc = "0.2"
+
+[dev-dependencies]
+egui_kittest = { version = "0.38.1", features = ["wgpu", "snapshot"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# Full debug info for wgpu is over 3 GB. Line numbers for a panic are all we need.
+[profile.dev]
+debug = "line-tables-only"

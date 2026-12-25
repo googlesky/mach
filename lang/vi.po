@@ -1,0 +1,1260 @@
+# Vietnamese. msgid is the English sentence in the code, msgstr is its translation. Placeholders {name} keep their name.
+msgid ""
+msgstr ""
+"Language: vi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "{s} s"
+msgstr "{s} giây"
+
+msgid "{m} min"
+msgstr "{m} phút"
+
+msgid "{h} h {m} min"
+msgstr "{h} giờ {m} phút"
+
+msgid "Sampling."
+msgstr "Đang lấy mẫu."
+
+msgid "Waiting the longest: {a} ({p})."
+msgstr "Chờ lâu nhất: {a} ({p})."
+
+msgid "Using the most: {a} {n} cores."
+msgstr "Dùng nhiều nhất: {a} {n} lõi."
+
+msgid "Low on memory: programs spend {p} of their time waiting for it."
+msgstr "Máy chậm vì thiếu RAM: các chương trình mất {p} thời gian chờ bộ nhớ."
+
+msgid "Holding the most: {a} {x}."
+msgstr "Giữ nhiều nhất: {a} {x}."
+
+msgid "CPU is throttling from heat: {t}°C, held back {ms} ms every second."
+msgstr "CPU đang bị hãm vì nóng: {t}°C, bị hãm {ms} ms mỗi giây."
+
+msgid "{a} is hitting its {q} CPU limit: held back {p} of the time."
+msgstr "{a} đang bị kìm CPU ở {q}: bị hãm {p} thời gian."
+
+msgid "CPU {total}, {avail} of RAM free, nothing is waiting."
+msgstr "CPU {total}, RAM còn trống {avail}, không chương trình nào phải chờ."
+
+msgid "Running fine."
+msgstr "Máy đang ổn."
+
+# act.rs
+
+msgid "The process has already ended."
+msgstr "Tiến trình đã kết thúc."
+
+msgid "Not allowed: this process belongs to another user."
+msgstr "Không đủ quyền: tiến trình này thuộc người dùng khác."
+
+msgid "The system's root process is off limits."
+msgstr "Không được đụng vào tiến trình gốc của hệ thống."
+
+msgid "That is mach itself."
+msgstr "Đây chính là mạch."
+
+msgid "This is a Linux kernel thread, it cannot be controlled."
+msgstr "Đây là luồng của nhân Linux, không can thiệp được."
+
+msgid "System error: {e}"
+msgstr "Hệ thống báo lỗi: {e}"
+
+msgid "Lowering nice (raising priority) needs root."
+msgstr "Cần quyền root để hạ nice (tăng độ ưu tiên)."
+
+msgid "CPU limit must be between 1% and {max}%."
+msgstr "Mức kìm CPU phải từ 1% đến {max}%."
+
+msgid "Not an app action."
+msgstr "Không phải hành động trên app."
+
+msgid "Cannot tell which cgroup mach runs in, so nothing was done."
+msgstr "Không biết mạch đang chạy ở cgroup nào nên không dám làm."
+
+msgid "This app has no systemd unit to control."
+msgstr "App này không có đơn vị systemd nào để điều khiển."
+
+msgid "mach is running here"
+msgstr "Đây là nơi mạch đang chạy"
+
+msgid "Part of your desktop session, touching it may kill your screen"
+msgstr "Thuộc phiên làm việc, đụng vào có thể mất màn hình"
+
+msgid "Needs root"
+msgstr "Cần quyền root"
+
+msgid "Invalid unit name ({name})."
+msgstr "Tên đơn vị không hợp lệ ({name})."
+
+msgid "{n}/{total} units failed: {error}"
+msgstr "{n}/{total} đơn vị lỗi: {error}"
+
+msgid "could not run systemctl: {e}"
+msgstr "không chạy được systemctl: {e}"
+
+msgid "missing command"
+msgstr "thiếu lệnh"
+
+msgid "timed out after {s} seconds, systemd may still be working on it"
+msgstr "quá hạn {s} giây, systemd có thể vẫn đang xử lý"
+
+# apps.rs: fixed app names, translated when drawn
+
+msgid "Linux kernel"
+msgstr "Nhân Linux"
+
+msgid "Outside any cgroup"
+msgstr "Ngoài cgroup"
+
+msgid "systemd (user session)"
+msgstr "systemd của phiên"
+
+msgid "Login session {n}"
+msgstr "Phiên đăng nhập {n}"
+
+# machine.rs: Machine tab
+
+msgid "1 day {h} h"
+msgstr "1 ngày {h} giờ"
+
+msgid "{n} days {h} h"
+msgstr "{n} ngày {h} giờ"
+
+msgid "CPU"
+msgstr "CPU"
+
+msgid "Total"
+msgstr "Tổng"
+
+msgid "User"
+msgstr "Người dùng"
+
+msgid "System"
+msgstr "Hệ thống"
+
+msgid "I/O wait"
+msgstr "Chờ đọc ghi"
+
+msgid "Interrupts"
+msgstr "Ngắt"
+
+msgid "Stolen by VM"
+msgstr "Máy ảo lấy"
+
+msgid "Package temp"
+msgstr "Nhiệt gói"
+
+msgid "Throttling"
+msgstr "Hãm nhiệt"
+
+msgid "Load, 1 min"
+msgstr "Tải 1 phút"
+
+msgid "Load, 5 min"
+msgstr "Tải 5 phút"
+
+msgid "Load, 15 min"
+msgstr "Tải 15 phút"
+
+msgid "Uptime"
+msgstr "Đã bật"
+
+msgid "Process count"
+msgstr "Số tiến trình"
+
+msgid "Thread count"
+msgstr "Số luồng"
+
+msgid "Running"
+msgstr "Đang chạy"
+
+msgid "Blocked"
+msgstr "Đang bị chặn"
+
+msgid "load, MHz, °C"
+msgstr "mức bận, xung MHz, nhiệt °C"
+
+msgid "Cores"
+msgstr "Lõi"
+
+msgid "P-core"
+msgstr "P-core"
+
+msgid "E-core"
+msgstr "E-core"
+
+msgid "Plain cores"
+msgstr "Lõi thường"
+
+msgid "Memory"
+msgstr "Bộ nhớ"
+
+msgid "{total} total, {avail} available"
+msgstr "tổng {total}, còn dùng được {avail}"
+
+msgid "Programs (anon)"
+msgstr "Chương trình (anon)"
+
+msgid "File cache"
+msgstr "Cache tệp"
+
+msgid "Shared (shmem)"
+msgstr "Dùng chung (shmem)"
+
+msgid "Kernel and other"
+msgstr "Nhân và phần khác"
+
+msgid "Free"
+msgstr "Trống"
+
+msgid "Waiting to be written"
+msgstr "Đang chờ ghi"
+
+msgid "Killed for lack of RAM, last 60 s"
+msgstr "Bị diệt vì hết RAM, 60 giây qua"
+
+msgid "Killed at its own RAM limit, last 60 s"
+msgstr "Bị diệt vì chạm trần RAM riêng, 60 giây qua"
+
+msgid "Swap"
+msgstr "Swap"
+
+msgid "no swap"
+msgstr "không có swap"
+
+msgid "Used"
+msgstr "Đã dùng"
+
+msgid "Swapped in"
+msgstr "Đọc vào"
+
+msgid "Swapped out"
+msgstr "Đẩy ra"
+
+msgid "zram: original data"
+msgstr "zram: dữ liệu gốc"
+
+msgid "zram: compressed"
+msgstr "zram: sau khi nén"
+
+msgid "zram: compression ratio"
+msgstr "zram: tỉ lệ nén"
+
+msgid "zram: RAM used"
+msgstr "zram: chiếm RAM"
+
+msgid "Pressure (PSI)"
+msgstr "Áp lực (PSI)"
+
+msgid "share of time spent waiting"
+msgstr "phần thời gian phải chờ"
+
+msgid "This machine does not expose PSI."
+msgstr "Máy này không cho đọc PSI."
+
+msgid "Some 10s"
+msgstr "Một phần 10s"
+
+msgid "Full 10s"
+msgstr "Toàn bộ 10s"
+
+msgid "Some 1s"
+msgstr "Một phần 1s"
+
+msgid "Full 1s"
+msgstr "Toàn bộ 1s"
+
+msgid "RAM"
+msgstr "RAM"
+
+msgid "Disk"
+msgstr "Đĩa"
+
+msgid "Power and battery"
+msgstr "Điện và pin"
+
+msgid "CPU package (RAPL)"
+msgstr "Gói CPU (RAPL)"
+
+msgid "Whole machine (from battery)"
+msgstr "Cả máy (đo từ pin)"
+
+msgid "Lowest in 10 minutes"
+msgstr "Thấp nhất trong 10 phút"
+
+msgid "Unknown"
+msgstr "Không rõ"
+
+msgid "Charging"
+msgstr "Đang sạc"
+
+msgid "Discharging"
+msgstr "Đang xả"
+
+msgid "Plugged in, not charging"
+msgstr "Cắm điện, không sạc"
+
+msgid "Full"
+msgstr "Đầy"
+
+msgid "Battery"
+msgstr "Pin"
+
+msgid "Battery level"
+msgstr "Mức pin"
+
+msgid "Discharge power"
+msgstr "Công suất xả"
+
+msgid "Battery health"
+msgstr "Sức khoẻ pin"
+
+msgid "Time left"
+msgstr "Còn dùng được"
+
+msgid "Device"
+msgstr "Thiết bị"
+
+msgid "Read"
+msgstr "Đọc"
+
+msgid "Write"
+msgstr "Ghi"
+
+msgid "Busy"
+msgstr "Bận"
+
+msgid "Temp"
+msgstr "Nhiệt"
+
+msgid "Space"
+msgstr "Dung lượng"
+
+msgid "Mount point"
+msgstr "Điểm gắn"
+
+msgid "Network"
+msgstr "Mạng"
+
+msgid "Interface"
+msgstr "Giao diện"
+
+msgid "Kind"
+msgstr "Loại"
+
+msgid "Receive"
+msgstr "Nhận"
+
+msgid "Send"
+msgstr "Gửi"
+
+msgid "physical"
+msgstr "thật"
+
+msgid "tunnel"
+msgstr "đường hầm"
+
+msgid "1 link"
+msgstr "ảo, 1 link"
+
+msgid "{n} links"
+msgstr "ảo, {n} link"
+
+msgid "virtual"
+msgstr "ảo"
+
+msgid "{name} (down)"
+msgstr "{name} (tắt)"
+
+msgid "GPU"
+msgstr "GPU"
+
+msgid "VRAM"
+msgstr "VRAM"
+
+msgid "Load"
+msgstr "Tải"
+
+msgid "Power"
+msgstr "Điện"
+
+msgid "MHz"
+msgstr "MHz"
+
+msgid "asleep"
+msgstr "đang ngủ"
+
+msgid "Scheduler"
+msgstr "Bộ lập lịch"
+
+msgid "{name} (sched_ext)"
+msgstr "{name} (sched_ext)"
+
+msgid "Temperatures and fans"
+msgstr "Nhiệt và quạt"
+
+msgid "{n} rpm"
+msgstr "{n} vòng/phút"
+
+# strata.rs: history column and tooltip
+
+msgid "{time}, gap: the machine was asleep or stalled"
+msgstr "{time}, khoảng trống: máy ngủ hoặc bị treo"
+
+msgid "{time}, core {core}, {busy}"
+msgstr "{time}, lõi {core}, {busy}"
+
+msgid "This core is throttling from heat"
+msgstr "Lõi đang bị hãm vì nóng"
+
+msgid "RAM {pct} ({used} / {total}), swap {swap}"
+msgstr "RAM {pct} ({used} / {total}), swap {swap}"
+
+msgid "Disk read {r}, write {w}"
+msgstr "Đĩa đọc {r}, ghi {w}"
+
+msgid "Network receive {rx}, send {tx}"
+msgstr "Mạng nhận {rx}, gửi {tx}"
+
+msgid "No GPU found"
+msgstr "Không thấy GPU"
+
+msgid "This machine does not expose PSI"
+msgstr "Máy này không cho đọc PSI"
+
+msgid "Time spent waiting: CPU {cpu}, RAM {ram}, disk {disk}"
+msgstr "Thời gian phải chờ: CPU {cpu}, RAM {ram}, đĩa {disk}"
+
+msgid "Highest of {n} samples"
+msgstr "Cao nhất trong {n} nhịp"
+
+msgid "No processes were kept for this moment."
+msgstr "Không lưu tiến trình cho thời điểm này."
+
+msgid "Load per core"
+msgstr "Tải từng lõi"
+
+msgid "Heaviest on the whole machine then"
+msgstr "Nặng nhất trên cả máy lúc đó"
+
+msgid "main thread on this core"
+msgstr "luồng chính ở lõi này"
+
+msgid "P"
+msgstr "P"
+
+msgid "E"
+msgstr "E"
+
+# tables.rs: Processes table, details pane, confirmation dialog
+
+msgid "Sort by {column}"
+msgstr "Sắp theo {column}"
+
+msgid "PID"
+msgstr "PID"
+
+msgid "Name"
+msgstr "Tên"
+
+msgid "Disk/s"
+msgstr "Đĩa/s"
+
+msgid "Threads"
+msgstr "Luồng"
+
+msgid "Nice"
+msgstr "Nice"
+
+msgid "State"
+msgstr "Trạng thái"
+
+msgid "running"
+msgstr "chạy"
+
+msgid "sleeping"
+msgstr "ngủ"
+
+msgid "disk wait"
+msgstr "chờ đĩa"
+
+msgid "stopped"
+msgstr "tạm dừng"
+
+msgid "zombie"
+msgstr "xác chết"
+
+msgid "idle"
+msgstr "rỗi"
+
+msgid "Filter"
+msgstr "Ô lọc"
+
+msgid "Not understood, so ignored: \"{words}\"."
+msgstr "Không hiểu \"{words}\" nên bỏ qua."
+
+msgid "Only the heaviest processes were kept for that moment ({kept}). Others: {n}, {cpu} CPU and {mem} in total."
+msgstr "Lúc đó chỉ lưu {kept} tiến trình nặng nhất. Còn {n} tiến trình khác, tổng {cpu} CPU, {mem}."
+
+msgid "Process table"
+msgstr "Bảng tiến trình"
+
+msgid "No process matches."
+msgstr "Không có tiến trình nào khớp."
+
+msgid "No permission to read"
+msgstr "Không có quyền đọc"
+
+msgid "Tree"
+msgstr "Cây"
+
+msgid "Arrange by parent and child (T key)"
+msgstr "Xếp theo cha con (phím T)"
+
+msgid "PID {pid}, {user}, {state}"
+msgstr "PID {pid}, {user}, {state}"
+
+msgid "PID {pid}, {user}, {state}, part of {app}"
+msgstr "PID {pid}, {user}, {state}, thuộc {app}"
+
+msgid "Kernel thread, no command line."
+msgstr "Luồng nhân, không có dòng lệnh."
+
+msgid "reading"
+msgstr "đang đọc"
+
+msgid "Program"
+msgstr "Tệp chạy"
+
+msgid "Folder"
+msgstr "Thư mục"
+
+msgid "Cgroup"
+msgstr "Cgroup"
+
+msgid "Parents"
+msgstr "Tổ tiên"
+
+msgid "Started"
+msgstr "Bắt đầu"
+
+msgid "Open files"
+msgstr "Tệp đang mở"
+
+msgid "PSS"
+msgstr "PSS"
+
+msgid "Bytes read"
+msgstr "Đã đọc"
+
+msgid "Bytes written"
+msgstr "Đã ghi"
+
+msgid "Terminate"
+msgstr "Dừng (TERM)"
+
+msgid "Kill"
+msgstr "Diệt (KILL)"
+
+msgid "Resume"
+msgstr "Chạy tiếp"
+
+msgid "Pause"
+msgstr "Tạm dừng"
+
+msgid "Nice −"
+msgstr "Nice −"
+
+msgid "Nice +"
+msgstr "Nice +"
+
+msgid "No longer running."
+msgstr "Không còn chạy."
+
+msgid "change nice of {name} to {to}"
+msgstr "đổi nice của {name} thành {to}"
+
+msgid "Changed nice of {name} to {to}."
+msgstr "Đã đổi nice của {name} thành {to}."
+
+msgid "terminate {name}"
+msgstr "dừng {name}"
+
+msgid "Terminated {name}."
+msgstr "Đã dừng {name}."
+
+msgid "kill {name}"
+msgstr "diệt {name}"
+
+msgid "Killed {name}."
+msgstr "Đã diệt {name}."
+
+msgid "pause {name}"
+msgstr "tạm dừng {name}"
+
+msgid "Paused {name}."
+msgstr "Đã tạm dừng {name}."
+
+msgid "resume {name}"
+msgstr "chạy tiếp {name}"
+
+msgid "Resumed {name}."
+msgstr "Đã chạy tiếp {name}."
+
+msgid "Could not {what}: {e}"
+msgstr "Không {what} được: {e}"
+
+msgid "{name} has ended."
+msgstr "{name} đã kết thúc."
+
+msgid "The process is shut down at once, unsaved data is lost."
+msgstr "Tiến trình bị tắt ngay, dữ liệu chưa lưu sẽ mất."
+
+msgid "The process stays still until it is resumed."
+msgstr "Tiến trình đứng yên cho tới khi được chạy tiếp."
+
+msgid "The process is asked to exit."
+msgstr "Tiến trình được yêu cầu tự thoát."
+
+msgid "Terminate {name}"
+msgstr "Dừng {name}"
+
+msgid "Kill {name}"
+msgstr "Diệt {name}"
+
+msgid "Pause {name}"
+msgstr "Tạm dừng {name}"
+
+msgid "Resume {name}"
+msgstr "Chạy tiếp {name}"
+
+msgid "It is part of your desktop session. This may kill your screen and everything open in the session."
+msgstr "Nó thuộc phiên làm việc. Làm vậy có thể mất màn hình và mất cả phiên làm việc đang mở."
+
+msgid "Cancel"
+msgstr "Thôi"
+
+msgid "{action}?"
+msgstr "{action}?"
+
+msgid "exited"
+msgstr "đã thoát"
+
+msgid "Collapse branch {pid}"
+msgstr "Thu nhánh {pid}"
+
+msgid "Expand branch {pid}"
+msgstr "Mở nhánh {pid}"
+
+# tables/apptab.rs: Apps table
+
+msgid "Watts cannot be measured: RAPL needs root and the battery is not discharging. This is a share by CPU time."
+msgstr "Không đo được watt: RAPL cần quyền root, pin không xả. Đây là phần chia theo thời gian CPU."
+
+msgid "No systemd unit, so it cannot be controlled."
+msgstr "Không có đơn vị systemd nên không tác động được."
+
+msgid "Procs"
+msgstr "Tiến trình"
+
+msgid "Window"
+msgstr "Cửa sổ"
+
+msgid "Service"
+msgstr "Dịch vụ"
+
+msgid "Command"
+msgstr "Lệnh"
+
+msgid "Container"
+msgstr "Container"
+
+msgid "Session"
+msgstr "Phiên"
+
+msgid "Kernel"
+msgstr "Nhân"
+
+msgid "Other"
+msgstr "Khác"
+
+msgid "Closed the question about {name}: {why}."
+msgstr "Đã đóng hộp hỏi về {name}: {why}."
+
+msgid "Freeze {name}"
+msgstr "Đóng băng {name}"
+
+msgid "Its windows will stop responding until you thaw it."
+msgstr "Cửa sổ của nó sẽ đứng hình cho tới khi rã đông."
+
+msgid "Every copy of it stops until you thaw it."
+msgstr "Mọi bản đang chạy của nó đứng lại cho tới khi rã đông."
+
+msgid "End {name} (1 process)"
+msgstr "Kết thúc {name} (1 tiến trình)"
+
+msgid "End {name} ({n} processes)"
+msgstr "Kết thúc {name} ({n} tiến trình)"
+
+msgid "The terminal holding it closes too, shell included. Unsaved data may be lost."
+msgstr "Khung terminal chứa nó cũng đóng theo, kể cả shell. Dữ liệu chưa lưu có thể mất."
+
+msgid "All its processes are stopped, unsaved data may be lost."
+msgstr "Mọi tiến trình của nó bị dừng, dữ liệu chưa lưu có thể mất."
+
+msgid "{name} is no longer running."
+msgstr "{name} không còn chạy."
+
+msgid "frozen"
+msgstr "đóng băng"
+
+msgid "{q} limit ignored"
+msgstr "kìm {q} bị bỏ qua"
+
+msgid "limited to {q}"
+msgstr "kìm {q}"
+
+msgid "Could not read the disk numbers of this app."
+msgstr "Không đọc được số liệu đĩa của ứng dụng này."
+
+msgid "Only some processes of this app could be read, the real number may be higher."
+msgstr "Chỉ đọc được một phần tiến trình của ứng dụng, số thật có thể cao hơn."
+
+msgid "Only the heaviest apps were kept for that moment ({kept}). Others: {n}."
+msgstr "Lúc đó chỉ lưu {kept} ứng dụng nặng nhất. Còn {n} ứng dụng khác."
+
+msgid "App table"
+msgstr "Bảng ứng dụng"
+
+msgid "No app matches."
+msgstr "Không có ứng dụng nào khớp."
+
+msgid "No apps were kept for this moment."
+msgstr "Không lưu ứng dụng cho thời điểm này."
+
+msgid "No apps yet."
+msgstr "Chưa có ứng dụng nào."
+
+msgid "App {name}"
+msgstr "Ứng dụng {name}"
+
+msgid "Collapse {name}"
+msgstr "Thu {name}"
+
+msgid "Expand {name}"
+msgstr "Mở {name}"
+
+msgid "and 1 more process"
+msgstr "và 1 tiến trình nữa"
+
+msgid "and {n} more processes"
+msgstr "và {n} tiến trình nữa"
+
+msgid "{pct} of disk traffic is credited to apps ({read}/{total} processes can be read)."
+msgstr "Quy được {pct} lượng đọc ghi cho ứng dụng ({read}/{total} tiến trình cho đọc số liệu)."
+
+msgid "TCP only, without traffic inside this machine. UDP, QUIC and containers are not seen. Seen: {pct} of the bytes on the network cards."
+msgstr "Chỉ đếm TCP, bỏ lưu lượng trong nội bộ máy. Không thấy UDP, QUIC và container. Thấy được {pct} số byte so với card mạng."
+
+msgid "Estimated from the measured power, split by CPU time."
+msgstr "Ước tính từ công suất đo được, chia theo thời gian CPU."
+
+msgid "{kind}, 1 process"
+msgstr "{kind}, 1 tiến trình"
+
+msgid "{kind}, {n} processes"
+msgstr "{kind}, {n} tiến trình"
+
+msgid "and 1 more unit"
+msgstr "và 1 đơn vị nữa"
+
+msgid "and {n} more units"
+msgstr "và {n} đơn vị nữa"
+
+msgid "Belongs to no systemd unit."
+msgstr "Không thuộc đơn vị systemd nào."
+
+msgid "not measured"
+msgstr "chưa đo"
+
+msgid "CPU wait"
+msgstr "Chờ CPU"
+
+msgid "RAM wait"
+msgstr "Chờ RAM"
+
+msgid "Disk wait"
+msgstr "Chờ đĩa"
+
+msgid "Held back"
+msgstr "Bị hãm"
+
+msgid "CPU limit"
+msgstr "Kìm CPU"
+
+msgid "none"
+msgstr "không"
+
+msgid "10 minutes to {time}"
+msgstr "10 phút đến {time}"
+
+msgid "peak {top}"
+msgstr "đỉnh {top}"
+
+msgid "No limit"
+msgstr "Bỏ kìm"
+
+msgid "Thaw"
+msgstr "Rã đông"
+
+msgid "Freeze"
+msgstr "Đóng băng"
+
+msgid "End app"
+msgstr "Kết thúc"
+
+msgid "limit {name} to {q}% CPU"
+msgstr "kìm CPU của {name} ở {q}%"
+
+msgid "Limited {name} to {q}% CPU."
+msgstr "Đã kìm CPU của {name} ở {q}%."
+
+msgid "1 core"
+msgstr "1 lõi"
+
+msgid "{n} cores"
+msgstr "{n} lõi"
+
+msgid "limit {name} to 1 core"
+msgstr "kìm {name} trong 1 lõi"
+
+msgid "limit {name} to {n} cores"
+msgstr "kìm {name} trong {n} lõi"
+
+msgid "Limited {name} to 1 core."
+msgstr "Đã kìm {name} trong 1 lõi."
+
+msgid "Limited {name} to {n} cores."
+msgstr "Đã kìm {name} trong {n} lõi."
+
+msgid "remove the CPU limit of {name}"
+msgstr "bỏ kìm CPU của {name}"
+
+msgid "Removed the CPU limit of {name}."
+msgstr "Đã bỏ kìm CPU của {name}."
+
+msgid "freeze {name}"
+msgstr "đóng băng {name}"
+
+msgid "Froze {name}."
+msgstr "Đã đóng băng {name}."
+
+msgid "thaw {name}"
+msgstr "rã đông {name}"
+
+msgid "Thawed {name}."
+msgstr "Đã rã đông {name}."
+
+msgid "end {name}"
+msgstr "kết thúc {name}"
+
+msgid "Ended {name}."
+msgstr "Đã kết thúc {name}."
+
+# ui.rs: window frame, language list
+
+msgid "Apps"
+msgstr "Ứng dụng"
+
+msgid "Processes"
+msgstr "Tiến trình"
+
+msgid "Machine"
+msgstr "Máy"
+
+msgid "Compare"
+msgstr "So sánh"
+
+msgid "second {sec}: {n} frames, focus={focus}, {causes}"
+msgstr "giây {sec}: {n} khung, focus={focus}, {causes}"
+
+msgid "No data yet."
+msgstr "Chưa có số liệu."
+
+msgid "Show {name} in Apps"
+msgstr "Xem {name} ở tab Ứng dụng"
+
+msgid "Back to live"
+msgstr "Về hiện tại"
+
+msgid "Live"
+msgstr "Trực tiếp"
+
+msgid "No new data"
+msgstr "Mất số liệu"
+
+msgid "mach: could not save the language choice: {e}"
+msgstr "mach: không lưu được ngôn ngữ đã chọn: {e}"
+
+msgid "mach: could not save the motion choice: {e}"
+msgstr "mach: không lưu được lựa chọn chuyển động: {e}"
+
+# main.rs, collect.rs: command line, --headless, stderr
+
+msgid "Usage: mach [--headless <seconds>] [--root <directory>] [--lang <code>]"
+msgstr "Cách dùng: mach [--headless <giây>] [--root <thư mục>] [--lang <mã>]"
+
+msgid "{time} CPU {cpu} | processes {procs} | apps {apps} | RAM {used} / {total} | swap {swap} | PSI cpu {pc} ram {pm} disk {pd} | temp {temp} | net in {rx} out {tx} | disk read {r} write {w}"
+msgstr "{time} CPU {cpu} | tiến trình {procs} | ứng dụng {apps} | RAM {used} / {total} | swap {swap} | PSI cpu {pc} ram {pm} đĩa {pd} | nhiệt {temp} | mạng nhận {rx} gửi {tx} | đĩa đọc {r} ghi {w}"
+
+msgid "mach: the collector thread has stopped"
+msgstr "mach: thread thu thập đã dừng"
+
+msgid "mach: average CPU {cpu}% of one core, RssAnon {anon}"
+msgstr "mach: CPU trung bình {cpu}% một lõi, RssAnon {anon}"
+
+msgid "mach: unknown language \"{code}\". Available: {list}"
+msgstr "mach: không có ngôn ngữ \"{code}\". Có: {list}"
+
+msgid "mach: could not create the collector thread: {e}"
+msgstr "mach: không tạo được thread thu thập: {e}"
+
+# machine.rs
+
+msgid "IRQ"
+msgstr "Ngắt"
+
+# strata/marks.rs
+
+msgid "Event at {time}: {line}"
+msgstr "Sự kiện lúc {time}: {line}"
+
+# ui.rs: shortcuts
+
+msgid "Set mark A or B at the moment shown"
+msgstr "Đặt mốc A hoặc B tại thời điểm đang xem"
+
+msgid "Apps, Processes, Machine, Compare"
+msgstr "Ứng dụng, Tiến trình, Máy, So sánh"
+
+msgid "Type in the filter"
+msgstr "Gõ vào ô lọc"
+
+msgid "Tree view in Processes"
+msgstr "Dạng cây ở Tiến trình"
+
+msgid "Turn motion on or off"
+msgstr "Tắt hoặc bật chuyển động"
+
+msgid "Show or hide this list"
+msgstr "Hiện hoặc ẩn bảng này"
+
+msgid "Keyboard shortcuts"
+msgstr "Phím tắt"
+
+msgid "Key {key}. Press ? to see all shortcuts."
+msgstr "Phím {key}. Bấm ? để xem mọi phím tắt."
+
+# compare.rs
+
+msgid "Measure"
+msgstr "Số đo"
+
+msgid "Change"
+msgstr "Thay đổi"
+
+msgid "Whole machine"
+msgstr "Cả máy"
+
+msgid "Apps that changed"
+msgstr "Ứng dụng đã đổi"
+
+msgid "Clear"
+msgstr "Xoá"
+
+msgid "{d} apart, B is earlier than A"
+msgstr "Cách nhau {d}, B sớm hơn A"
+
+msgid "{d} apart"
+msgstr "Cách nhau {d}"
+
+msgid "not set"
+msgstr "chưa đặt"
+
+msgid "Set A here"
+msgstr "Đặt A tại đây"
+
+msgid "Set B here"
+msgstr "Đặt B tại đây"
+
+msgid "No app changed noticeably."
+msgstr "Không ứng dụng nào đổi đáng kể."
+
+msgid "not running"
+msgstr "không chạy"
+
+msgid "outside top at {side}"
+msgstr "ngoài top lúc {side}"
+
+msgid "Not in the moment being viewed."
+msgstr "Không có ở thời điểm đang xem."
+
+msgid "Swap A and B"
+msgstr "Đổi A và B"
+# diagnose.rs
+
+msgid "Out of memory: the kernel killed a process in the last minute."
+msgstr "Máy vừa hết RAM: nhân đã diệt 1 tiến trình trong một phút qua."
+
+msgid "Out of memory: the kernel killed {n} processes in the last minute."
+msgstr "Máy vừa hết RAM: nhân đã diệt {n} tiến trình trong một phút qua."
+
+msgid "Almost out of memory: {x} still free."
+msgstr "Máy sắp hết RAM: còn trống {x}."
+
+msgid "CPU is throttling from heat: held back {ms} ms every second."
+msgstr "CPU đang bị hãm vì nóng: bị hãm {ms} ms mỗi giây."
+
+msgid "Disk is the bottleneck: programs spend {p} of their time waiting for I/O."
+msgstr "Máy chậm vì đĩa: các chương trình mất {p} thời gian chờ đọc ghi."
+
+msgid "CPU is overloaded: programs spend {p} of their time waiting for a turn."
+msgstr "CPU quá tải: các chương trình mất {p} thời gian chờ đến lượt."
+
+msgid "The CPU is running flat out."
+msgstr "CPU đang chạy hết công suất."
+
+msgid "{a} is hitting a CPU limit: held back {p} of the time."
+msgstr "{a} đang bị kìm CPU: bị hãm {p} thời gian."
+
+msgid "Something is waiting for CPU even though {x} of it is idle."
+msgstr "Có chương trình phải chờ CPU dù máy còn rảnh {x}."
+
+msgid "Swapping out {x}, though nothing is waiting yet."
+msgstr "Máy đang đẩy {x} ra swap dù chưa chương trình nào phải chờ."
+
+msgid "Swapping out {x}."
+msgstr "Máy đang đẩy {x} ra swap."
+
+msgid "{gpu} is at {util}, {temp}°C."
+msgstr "{gpu} đang chạy {util}, {temp}°C."
+
+msgid "{gpu} is at {util}."
+msgstr "{gpu} đang chạy {util}."
+
+msgid "The kernel spends {x} of its time handling interrupts."
+msgstr "Nhân mất {x} thời gian xử lý ngắt."
+
+msgid "{a} may be leaking memory: growing {rate}/min steadily for {window}."
+msgstr "{a} có dấu hiệu rò bộ nhớ: tăng đều {rate}/phút suốt {window}."
+
+msgid "Holding the most: {a} {x}, {b} {y}."
+msgstr "Giữ nhiều nhất: {a} {x}, {b} {y}."
+
+msgid "Using the most: {a} {n} cores, {b} {m} cores."
+msgstr "Dùng nhiều nhất: {a} {n} lõi, {b} {m} lõi."
+
+msgid "Reading and writing the most: {a} {x}."
+msgstr "Đọc ghi nhiều nhất: {a} {x}."
+
+msgid "Reading and writing the most: {a} {x}, {b} {y}."
+msgstr "Đọc ghi nhiều nhất: {a} {x}, {b} {y}."
+
+msgid "Using the GPU the most: {a} {x}."
+msgstr "Dùng GPU nhiều nhất: {a} {x}."
+
+msgid "Using the GPU the most: {a} {x}, {b} {y}."
+msgstr "Dùng GPU nhiều nhất: {a} {x}, {b} {y}."
+
+msgid "{a} is growing {rate}/min."
+msgstr "{a} đang tăng {rate}/phút."
+
+msgid "{avail} of RAM free, {used} of swap used."
+msgstr "RAM còn trống {avail}, swap đã dùng {used}."
+
+msgid "Most of it is swap ({x}); the root cause is still a lack of RAM."
+msgstr "Phần lớn là do swap ({x}), gốc vẫn là thiếu RAM."
+
+msgid "The kernel killed a process that hit its own memory limit in the last minute."
+msgstr "Trong một phút qua, nhân đã diệt một tiến trình vì chạm trần RAM riêng của nó."
+
+msgid "The kernel killed {n} processes that hit their own memory limit in the last minute."
+msgstr "Trong một phút qua, nhân đã diệt {n} tiến trình vì chạm trần RAM riêng của chúng."
+
+msgid "The machine itself has {avail} of RAM free."
+msgstr "Cả máy vẫn còn trống {avail} RAM."
+
+msgid "Can't point to a program yet: only {p} of reads and writes can be traced to apps ({r}/{n} processes let their numbers be read)."
+msgstr "Chưa chỉ ra được chương trình nào: chỉ quy được {p} lượng đọc ghi cho app ({r}/{n} tiến trình cho đọc số liệu)."
+
+msgid "Disk {d} is {p} busy."
+msgstr "Đĩa {d} bận {p}."
+
+msgid "The numbers at hand don't show why."
+msgstr "Số liệu hiện có không chỉ ra lý do."
+
+msgid "It can't be attributed to any program."
+msgstr "Không quy được cho chương trình nào."
+
+msgid "At this rate RAM and swap run out in about {dur} (at {clock})."
+msgstr "Với đà này RAM và swap hết sau khoảng {dur} (lúc {clock})."
+
+msgid "CPU {total}, {avail} of RAM free."
+msgstr "CPU {total}, RAM còn trống {avail}."
+
+msgid "This machine doesn't allow reading PSI, so there's no telling which programs are waiting."
+msgstr "Máy này không cho đọc PSI nên không biết chương trình nào đang phải chờ."
+
+msgid "CPU is busy: programs spend {p} of their time waiting for a turn."
+msgstr "CPU đang bận: các chương trình mất {p} thời gian chờ đến lượt."
+
+msgid "History"
+msgstr "Diễn biến"
+
+msgid "CPU/core"
+msgstr "CPU/lõi"
+
+msgid "CPU, all cores"
+msgstr "CPU, mọi lõi"
+
+msgid "{q} ignored"
+msgstr "bỏ qua {q}"
+
+msgid "max {q}"
+msgstr "tối đa {q}"
+
+msgid "mach"
+msgstr "mạch"
+
+msgid "Dark or light colors"
+msgstr "Màu tối hoặc màu sáng"
+
+msgid "Switch to dark colors"
+msgstr "Đổi sang màu tối"
+
+msgid "Switch to light colors"
+msgstr "Đổi sang màu sáng"
+
+msgid "mach: could not save the color choice: {e}"
+msgstr "mach: không lưu được lựa chọn màu: {e}"
+
+msgid "CPU {cpu}, RAM {ram}, disk {disk}"
+msgstr "CPU {cpu}, RAM {ram}, đĩa {disk}"
+
+msgid "Click a moment on the timeline or press ←, then press Set A here to see what changed since."
+msgstr "Bấm vào một thời điểm trên dòng thời gian hoặc nhấn ←, rồi bấm Đặt A tại đây để xem từ đó đã đổi gì."
+
+msgid "Click to list the apps that use the most: {name}"
+msgstr "Bấm để xem ứng dụng nào dùng nhiều nhất: {name}"
+
+msgid "Ctrl and the wheel do the same."
+msgstr "Giữ Ctrl rồi lăn chuột cũng vậy."
+
+msgid "End the chosen app or process"
+msgstr "Kết thúc ứng dụng hoặc tiến trình đang chọn"
+
+msgid "Move through the rows"
+msgstr "Đi lên xuống trong bảng"
+
+msgid "One minute older or newer"
+msgstr "Lùi hoặc tới một phút"
+
+msgid "One sample older or newer"
+msgstr "Lùi hoặc tới một nhịp"
+
+msgid "Open or close the chosen app"
+msgstr "Mở hoặc đóng ứng dụng đang chọn"
+
+msgid "Recording since {time}"
+msgstr "Ghi từ {time}"
+
+msgid "Show a longer time"
+msgstr "Xem khoảng dài hơn"
+
+msgid "Show a shorter time"
+msgstr "Xem khoảng ngắn hơn"
+
+msgid "Timeline"
+msgstr "Dòng thời gian"
+
+msgid "Waiting"
+msgstr "Chờ đợi"
+
+msgid "in {r}, out {t}"
+msgstr "vào {r}, ra {t}"
+
+msgid "now"
+msgstr "hiện tại"
+
+msgid "{h}h{m}"
+msgstr "{h}g{m}"
+
+msgid "read {r}, write {w}"
+msgstr "đọc {r}, ghi {w}"
+
+msgid "{used} of {total}"
+msgstr "{used} / {total}"
+
+msgid "CPU, last 2 min"
+msgstr "CPU, 2 phút qua"
+
+msgid "Close details"
+msgstr "Đóng chi tiết"
+
+msgid "Stronger color means busier, the strongest is one full core. The newest sample is on the right."
+msgstr "Càng nổi là càng bận, nổi nhất là trọn một lõi. Nhịp mới nhất ở bên phải."
+
+msgid "Hide its processes"
+msgstr "Ẩn các tiến trình"
+
+msgid "Net/s"
+msgstr "Mạng/s"
+
+msgid "Open in Processes"
+msgstr "Mở ở tab Tiến trình"
+
+msgid "Show its processes"
+msgstr "Hiện các tiến trình"
+
+msgid "TCP only. UDP, QUIC and containers are not seen."
+msgstr "Chỉ tính TCP. Không thấy UDP, QUIC và container."
+
+msgid "Clear filter"
+msgstr "Xoá bộ lọc"
+
+msgid "Filter by name, or cpu>10, ram>500M, user:root"
+msgstr "Lọc theo tên, hoặc cpu>10, ram>500M, user:root"
+
+msgid "load, MHz, °C; yellow bar: thermal throttling"
+msgstr "mức bận, xung MHz, nhiệt °C; vạch vàng: đang bị hãm nhiệt"
+
+msgid "100% is one full core. Blank means less than 0.05%."
+msgstr "100% là trọn một lõi. Để trống nghĩa là dưới 0,05%."
+
+msgid "Close details, clear the filter, then go live"
+msgstr "Đóng chi tiết, xoá bộ lọc, rồi về trực tiếp"
+
+msgid "Limits are in cores: {name} can ignore percentages"
+msgstr "Kìm theo số lõi vì {name} có thể bỏ qua phần trăm"
+
+msgid "The width is a square root, so small traffic still shows."
+msgstr "Bề rộng là căn bậc hai, nên lưu lượng nhỏ vẫn thấy được."
+
+msgid "Mem"
+msgstr "Nhớ"
+
+msgid "Net"
+msgstr "Mạng"
+
+msgid "Wait"
+msgstr "Chờ"
+
+msgid "C"
+msgstr "C"
+
+msgid "R"
+msgstr "R"
+
+msgid "D"
+msgstr "Đ"

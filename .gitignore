@@ -1,0 +1,14 @@
+# Local tool state, keys and notes stay out of the repository.
+.opencode/
+.claude/
+.codex/
+.env*
+*.pem
+*.key
+*.keytab
+TRACKING.md
+
+/target
+*.new.png
+*.diff.png
+*.old.png

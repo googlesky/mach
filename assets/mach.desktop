@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=mach
+Name[vi]=mạch
+GenericName=System Monitor
+GenericName[vi]=Theo dõi hệ thống
+Comment=See what your machine is doing, and what it did a minute ago
+Comment[vi]=Xem máy đang làm gì, và một phút trước nó đã làm gì
+Exec=mach
+Icon=mach
+Terminal=false
+Categories=System;Monitor;
+Keywords=process;task;cpu;memory;gpu;btop;htop;
+Keywords[vi]=tiến trình;bộ nhớ;hệ thống;
+StartupWMClass=mach
